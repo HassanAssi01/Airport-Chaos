@@ -1,0 +1,7 @@
+# Scenario A - RUNWAY_CLOSURE (fresh load, not chained with other scenarios)
+LOAD data/airport_flights.csv
+STATS
+LIST_RUNWAY R1
+RUNWAY_CLOSURE R1 "2026-11-27 09:00" "2026-11-27 11:00"
+STATS
+ANALYZE

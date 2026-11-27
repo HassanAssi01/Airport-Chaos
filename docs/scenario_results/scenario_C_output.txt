@@ -1,0 +1,126 @@
+
+> LOAD data/airport_flights.csv
+LOAD data/airport_flights.csv (all previous state was reset)
+Loaded 1000 flight(s), rejected 0 row(s).
+Runways: 5, registry size: 1000, hash table size m = 2048
+
+> STATS
+===== STATS =====
+Loaded file: data/airport_flights.csv
+Flights in registry: 1000  (SCHEDULED 1000, DELAYED 0, CANCELLED 0)
+Total delay minutes: 0
+Runways (active flights in BST):
+  R1   active= 200  height= 199  first=2026-11-27 00:00  last=2026-11-27 19:35
+  R2   active= 200  height= 199  first=2026-11-27 00:00  last=2026-11-27 21:30
+  R3   active= 200  height= 199  first=2026-11-27 00:10  last=2026-11-27 20:25
+  R4   active= 200  height= 199  first=2026-11-27 00:05  last=2026-11-27 20:05
+  R5   active= 200  height= 199  first=2026-11-27 00:00  last=2026-11-27 21:55
+Hash registry (universal hashing + linear probing)
+  h(k) = ((a*k + b) mod p) mod m, p = 2147483647, a = 1615526489, b = 1909048765, m = 2048
+  encoding k = polynomial base 31 over ASCII codes, mod p
+  entries = 1000, tombstones = 0, load factor = 0.488 (max 0.50)
+  collisions during inserts = 766, resizes = 7
+  avg probes per lookup = 1.772 over 2000 lookups, last operation probes = 1
+Registry/BST consistency: OK
+
+> MASS_CANCEL "2026-11-27 14:00" "2026-11-27 15:00"
+===== MASS_CANCEL [2026-11-27 14:00, 2026-11-27 15:00) on all runways =====
+Runway R1: 12 flight(s) start in the window
+Runway R2: 10 flight(s) start in the window
+Runway R3: 9 flight(s) start in the window
+Runway R4: 10 flight(s) start in the window
+Runway R5: 11 flight(s) start in the window
+#    FLIGHT    RWY  P  OLD [start, end)              NEW [start, end)              STATUS    DELAY
+1    B829968   R1   1  [2026-11-27 14:00, 14:05)     -                             CANCELLED 0 min
+2    D296833   R1   3  [2026-11-27 14:05, 14:10)     -                             CANCELLED 0 min
+3    L595627   R1   1  [2026-11-27 14:10, 14:15)     -                             CANCELLED 0 min
+4    U246108   R1   3  [2026-11-27 14:15, 14:20)     -                             CANCELLED 0 min
+5    D409435   R1   2  [2026-11-27 14:20, 14:25)     -                             CANCELLED 0 min
+6    A491581   R1   3  [2026-11-27 14:25, 14:30)     -                             CANCELLED 0 min
+7    A801794   R1   2  [2026-11-27 14:30, 14:35)     -                             CANCELLED 0 min
+8    A289770   R1   3  [2026-11-27 14:35, 14:40)     -                             CANCELLED 0 min
+9    A118413   R1   3  [2026-11-27 14:40, 14:45)     -                             CANCELLED 0 min
+10   L058445   R1   3  [2026-11-27 14:45, 14:50)     -                             CANCELLED 0 min
+11   U190896   R1   1  [2026-11-27 14:50, 14:55)     -                             CANCELLED 0 min
+12   L903933   R1   3  [2026-11-27 14:55, 15:00)     -                             CANCELLED 0 min
+13   U463841   R2   1  [2026-11-27 14:05, 14:10)     -                             CANCELLED 0 min
+14   L550107   R2   2  [2026-11-27 14:10, 14:15)     -                             CANCELLED 0 min
+15   L080552   R2   3  [2026-11-27 14:15, 14:20)     -                             CANCELLED 0 min
+16   L798832   R2   2  [2026-11-27 14:20, 14:25)     -                             CANCELLED 0 min
+17   Q269598   R2   2  [2026-11-27 14:25, 14:30)     -                             CANCELLED 0 min
+18   A058914   R2   3  [2026-11-27 14:30, 14:35)     -                             CANCELLED 0 min
+19   D170449   R2   2  [2026-11-27 14:35, 14:40)     -                             CANCELLED 0 min
+20   A906771   R2   3  [2026-11-27 14:40, 14:45)     -                             CANCELLED 0 min
+21   L451344   R2   3  [2026-11-27 14:45, 14:50)     -                             CANCELLED 0 min
+22   A711138   R2   3  [2026-11-27 14:55, 15:00)     -                             CANCELLED 0 min
+23   U047614   R3   3  [2026-11-27 14:00, 14:05)     -                             CANCELLED 0 min
+24   E176971   R3   1  [2026-11-27 14:05, 14:10)     -                             CANCELLED 0 min
+25   D294347   R3   1  [2026-11-27 14:20, 14:25)     -                             CANCELLED 0 min
+26   A632274   R3   3  [2026-11-27 14:25, 14:30)     -                             CANCELLED 0 min
+27   B959475   R3   3  [2026-11-27 14:30, 14:35)     -                             CANCELLED 0 min
+28   B102343   R3   1  [2026-11-27 14:35, 14:40)     -                             CANCELLED 0 min
+29   L818869   R3   1  [2026-11-27 14:40, 14:45)     -                             CANCELLED 0 min
+30   U249718   R3   3  [2026-11-27 14:45, 14:50)     -                             CANCELLED 0 min
+31   A057674   R3   3  [2026-11-27 14:50, 14:55)     -                             CANCELLED 0 min
+32   A703450   R4   3  [2026-11-27 14:00, 14:05)     -                             CANCELLED 0 min
+33   D726754   R4   3  [2026-11-27 14:10, 14:15)     -                             CANCELLED 0 min
+34   L702336   R4   2  [2026-11-27 14:15, 14:20)     -                             CANCELLED 0 min
+35   D213367   R4   2  [2026-11-27 14:20, 14:25)     -                             CANCELLED 0 min
+36   A779406   R4   3  [2026-11-27 14:25, 14:30)     -                             CANCELLED 0 min
+37   L376418   R4   3  [2026-11-27 14:30, 14:35)     -                             CANCELLED 0 min
+38   A413459   R4   3  [2026-11-27 14:35, 14:40)     -                             CANCELLED 0 min
+39   A521116   R4   2  [2026-11-27 14:40, 14:45)     -                             CANCELLED 0 min
+40   Q502390   R4   3  [2026-11-27 14:45, 14:50)     -                             CANCELLED 0 min
+41   L390093   R4   3  [2026-11-27 14:55, 15:00)     -                             CANCELLED 0 min
+42   B980612   R5   1  [2026-11-27 14:00, 14:05)     -                             CANCELLED 0 min
+43   A275477   R5   1  [2026-11-27 14:05, 14:10)     -                             CANCELLED 0 min
+44   Q675929   R5   2  [2026-11-27 14:10, 14:15)     -                             CANCELLED 0 min
+45   B435731   R5   3  [2026-11-27 14:20, 14:25)     -                             CANCELLED 0 min
+46   L659572   R5   2  [2026-11-27 14:25, 14:30)     -                             CANCELLED 0 min
+47   Q966216   R5   3  [2026-11-27 14:30, 14:35)     -                             CANCELLED 0 min
+48   A227771   R5   1  [2026-11-27 14:35, 14:40)     -                             CANCELLED 0 min
+49   B727609   R5   3  [2026-11-27 14:40, 14:45)     -                             CANCELLED 0 min
+50   A952951   R5   2  [2026-11-27 14:45, 14:50)     -                             CANCELLED 0 min
+51   A615964   R5   3  [2026-11-27 14:50, 14:55)     -                             CANCELLED 0 min
+52   A923258   R5   3  [2026-11-27 14:55, 15:00)     -                             CANCELLED 0 min
+Affected IDs: B829968, D296833, L595627, U246108, D409435, A491581, A801794, A289770, A118413, L058445, U190896, L903933, U463841, L550107, L080552, L798832, Q269598, A058914, D170449, A906771, L451344, A711138, U047614, E176971, D294347, A632274, B959475, B102343, L818869, U249718, A057674, A703450, D726754, L702336, D213367, A779406, L376418, A413459, A521116, Q502390, L390093, B980612, A275477, Q675929, B435731, L659572, Q966216, A227771, B727609, A952951, A615964, A923258
+TOTALS: affected=52, delayed=0, cancelled=52, total delay=0 minutes
+
+> STATS
+===== STATS =====
+Loaded file: data/airport_flights.csv
+Flights in registry: 1000  (SCHEDULED 948, DELAYED 0, CANCELLED 52)
+Total delay minutes: 0
+Runways (active flights in BST):
+  R1   active= 188  height= 187  first=2026-11-27 00:00  last=2026-11-27 19:35
+  R2   active= 190  height= 189  first=2026-11-27 00:00  last=2026-11-27 21:30
+  R3   active= 191  height= 190  first=2026-11-27 00:10  last=2026-11-27 20:25
+  R4   active= 190  height= 189  first=2026-11-27 00:05  last=2026-11-27 20:05
+  R5   active= 189  height= 188  first=2026-11-27 00:00  last=2026-11-27 21:55
+Hash registry (universal hashing + linear probing)
+  h(k) = ((a*k + b) mod p) mod m, p = 2147483647, a = 1615526489, b = 1909048765, m = 2048
+  encoding k = polynomial base 31 over ASCII codes, mod p
+  entries = 1000, tombstones = 0, load factor = 0.488 (max 0.50)
+  collisions during inserts = 766, resizes = 7
+  avg probes per lookup = 1.767 over 2052 lookups, last operation probes = 1
+Registry/BST consistency: OK
+
+> ANALYZE
+===== ANALYZE: disruption load (DELAYED + CANCELLED flights by ORIGINAL start) =====
+Simulation date: 2026-11-27, 288 buckets of 5 minutes
+Total disrupted flights on this date: 52
+  bucket 168 [14:00-14:05) load=4
+  bucket 169 [14:05-14:10) load=4
+  bucket 170 [14:10-14:15) load=4
+  bucket 171 [14:15-14:20) load=3
+  bucket 172 [14:20-14:25) load=5
+  bucket 173 [14:25-14:30) load=5
+  bucket 174 [14:30-14:35) load=5
+  bucket 175 [14:35-14:40) load=5
+  bucket 176 [14:40-14:45) load=5
+  bucket 177 [14:45-14:50) load=5
+  bucket 178 [14:50-14:55) load=3
+  bucket 179 [14:55-15:00) load=4
+Divide & conquer result: buckets 168..179, [2026-11-27 14:00, 15:00), total load = 52
+O(n^2) reference result : buckets 168..179, total load = 52 -> MATCH
+Tie rule: maximum total, then shortest range, then earliest start.

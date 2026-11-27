@@ -1,0 +1,17 @@
+# build output
+out/
+target/
+*.class
+*.jar
+
+# IDE / OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.classpath
+.project
+.settings/
+
+# local Claude Code settings
+.claude/settings.local.json

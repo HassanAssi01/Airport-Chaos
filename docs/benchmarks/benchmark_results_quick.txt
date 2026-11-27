@@ -1,0 +1,44 @@
+> BENCHMARK QUICK
+Running benchmarks (this can take a while)...
+===== BENCHMARK (QUICK mode) =====
+Environment: Java 25.0.1 (Oracle Corporation), Mac OS X 13.7.8 x86_64, 4 cores, max heap 4096 MB
+Method: 5 repeats per measurement, median reported, 3 untimed warm-up runs; fixed seeds.
+
+--- 1. Hash table lookups (m = 16384, max load 0.95 so the table never resizes) ---
+alpha  n        succ ns/op   fail ns/op   succ probes    theory succ    fail probes  theory fail 
+0.25   4096     63.6         67.8         1.171          1.167          1.379        1.389       
+0.50   8192     60.1         92.8         1.493          1.500          2.442        2.500       
+0.75   12288    165.9        198.0        2.479          2.500          8.331        8.500       
+0.90   14745    145.2        1115.4       5.125          5.500          45.331       50.500      
+Interpretation: expected O(1) per operation while alpha stays bounded; probes grow like 1/(1-alpha)
+(successful) and 1/(1-alpha)^2 (unsuccessful), which is why the registry resizes at alpha = 0.5.
+
+--- 2. Runway BST: sorted vs shuffled insertion order ---
+n       order     height   insert ms      search-all ms 
+1000    sorted    999      1.143          1.595         
+1000    shuffled  26       0.295          0.292         
+2000    sorted    1999     4.350          5.181         
+2000    shuffled  23       0.288          0.330         
+4000    sorted    3999     18.336         20.143        
+4000    shuffled  28       0.488          0.374         
+Interpretation: cost is O(h) per operation. Sorted keys build a degenerate chain (h = n-1, so
+n inserts cost O(n^2)); shuffled keys give h = O(log n) on average.
+
+--- 3. Sorting: non-comparison sorts vs merge sort baseline (times in ms) ---
+n         counting(P)    merge(P)       radix ID         merge(ID)     
+10000     0.728          9.548          5.132            10.324        
+100000    9.728          23.090         42.270           53.646        
+Interpretation: counting sort is O(n + k) with k = 3; radix sort is O(d(n + b)) with d passes
+(d = 10 base-63 digits of the ID key) - both linear in n, while merge sort is
+O(n log n) and must respect the Omega(n log n) comparison lower bound.
+
+--- 4. Matrix multiplication: classical vs Strassen (times in ms) ---
+N      classical      Strassen cutoff 32   Strassen cutoff 1    equal   
+16     0.018          0.032                1.499                yes     
+32     0.024          0.085                11.035               yes     
+64     0.167          0.323                65.238               yes     
+128    1.292          1.876                (skipped)            yes     
+256    20.926         22.491               (skipped)            yes     
+Interpretation: Strassen is O(n^2.807) but each level allocates and adds 18 sub-matrices, so the
+constant factor is large; for small N (and with cutoff 1) the classical triple loop, which allocates nothing, wins.
+The cutoff lets Strassen recurse only while the sub-problems are large enough to profit.

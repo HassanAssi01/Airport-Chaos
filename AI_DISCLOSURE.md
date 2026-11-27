@@ -24,7 +24,7 @@ Claude Code helped us by:
 ## How the team verified the AI-assisted work
 _To complete by the team (tick each item and fill in the details):_
 - [ ] Each member traced their assigned module by hand and can explain every method.
-- [ ] We ran `scripts/run_tests.sh` / `./mvnw test` (16 tests) and `scripts/run_scenarios.sh` after replacing the placeholder CSV with the official file.
+- [ ] We ran `scripts/run_tests.sh` / `./mvnw test` (19 tests) and `scripts/run_scenarios.sh` after replacing the placeholder CSV with the official file.
 - [ ] We checked that no required algorithm uses a library map, set, sort or matrix routine.
 - [ ] We changed or rewrote: _(list the parts you modified yourselves)_.
 

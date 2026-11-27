@@ -3,7 +3,7 @@
 CSC310 Algorithms and Data Structures, LAU – CP3 final project.
 Console program for flight scheduling and crisis recovery, written in Java.
 
-**Team:** _Name 1 (ID)_, _Name 2 (ID)_, _Name 3 (ID)_
+**Team:** Hassan Assi (_ID_), Mohammad Chehade (_ID_), Ahmad Hussein (_ID_)
 **Interview tag:** `interview-2026-11-28`
 
 ## Requirements
@@ -44,7 +44,7 @@ In a batch file, lines starting with `#` are ignored. Invalid input prints `ERRO
 | RESCHEDULE | `RESCHEDULE <flight_id> "<new_start>" [<runway>]` |
 | CHECK_CONFLICT | `CHECK_CONFLICT <runway> "<start>" "<end>"` |
 | RUNWAY_CLOSURE | `RUNWAY_CLOSURE <runway> "<start>" "<end>"` (scenario A) |
-| EMERGENCY_INSERT | `EMERGENCY_INSERT [<id> <airline> <origin> <dest> <runway> "<start>" "<end>" <priority>]` (scenario B; no arguments = EM90001) |
+| EMERGENCY_INSERT | `EMERGENCY_INSERT [<id> <airline> <origin> <dest> <runway> "<start>" "<end>" <priority>]` (scenario B; no arguments = EM90001). If the slot is taken, the menu asks whether to accept the earliest free slot (y/n); batch mode accepts it automatically. |
 | MASS_CANCEL | `MASS_CANCEL "<start>" "<end>"` (scenario C) |
 | SORT_PRIORITY | `SORT_PRIORITY [limit]` |
 | SORT_ID | `SORT_ID [limit]` |
@@ -69,7 +69,7 @@ Run `LOAD` again before the next scenario.
 
 ## Data
 
-- `data/airport_flights.csv` – **placeholder** generated with `DataGenerator` (seed 2026: 1000 flights, 200 per runway). Replace it with the official file before submission, then rerun the tests and scenarios.
+- `data/airport_flights.csv` – the official course dataset, unchanged (1000 flights, 200 per runway).
 - `data/test/` – small CSV files used by the tests.
 
 ## Project structure

@@ -18,7 +18,9 @@ public class Main {
         CommandProcessor processor = new CommandProcessor(System.out);
 
         if (args.length == 0) {
-            new InteractiveMenu(processor, new Scanner(System.in)).run();
+            Scanner scanner = new Scanner(System.in);
+            processor.setUserInput(scanner);   // lets EMERGENCY_INSERT ask "accept the offered slot? (y/n)"
+            new InteractiveMenu(processor, scanner).run();
             return;
         }
         if (args[0].equals("--batch") && args.length == 2) {

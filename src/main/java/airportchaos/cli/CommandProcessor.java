@@ -22,6 +22,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.util.ArrayList;
+import java.util.Scanner;
 
 /**
  * Reads a command line, splits it into tokens and runs the command.
@@ -34,11 +35,18 @@ public class CommandProcessor {
     private final AirportSystem system;
     private final CrisisManager crisisManager;
     private final PrintStream out;
+    /** Where to read the user's yes/no answer for EMERGENCY_INSERT. null = batch mode (no user to ask). */
+    private Scanner userInput = null;
 
     public CommandProcessor(PrintStream out) {
         this.out = out;
         this.system = new AirportSystem();
         this.crisisManager = new CrisisManager(system);
+    }
+
+    /** Called by the interactive menu so EMERGENCY_INSERT can ask the user to accept or decline an offered slot. */
+    public void setUserInput(Scanner userInput) {
+        this.userInput = userInput;
     }
 
     // tokenizing
@@ -329,12 +337,44 @@ public class CommandProcessor {
             report.addNote("Flight NOT inserted.");
         } else if (offered == request.getStartTime()) {
             crisisManager.insertEmergency(request, offered, report);
-        } else {
+        } else if (userAcceptsSlot(request, offered, report)) {
             // the requested slot is taken: insert at the offered free slot (existing flights are not moved)
-            report.addNote("The offered conflict-free slot is accepted.");
             crisisManager.insertEmergency(request, offered, report);
+        } else {
+            report.addNote("Flight NOT inserted.");
         }
         out.println(report.format());
+    }
+
+    /**
+     * The requested slot is taken, so the earliest conflict-free slot is offered.
+     * Interactive menu: the user answers y or n. Batch mode: nobody can answer, so the slot is accepted automatically.
+     */
+    private boolean userAcceptsSlot(Flight request, int offered, CrisisReport report) {
+        if (userInput == null) {
+            report.addNote("Batch mode: the offered slot is accepted automatically (no user to ask).");
+            return true;
+        }
+        String slot = "[" + TimeUtil.format(offered) + ", " + TimeUtil.formatClock(offered + request.getDuration()) + ")";
+        out.println("Requested slot on " + request.getRunway() + " conflicts with: " + String.join(", ", report.getConflictIds()));
+        out.println("Earliest conflict-free slot: " + slot);
+        while (true) {
+            out.print("Insert " + request.getFlightId() + " at " + slot + "? (y/n): ");
+            if (!userInput.hasNextLine()) {
+                report.addNote("No answer given: the offered slot is declined.");
+                return false;
+            }
+            String answer = userInput.nextLine().trim().toLowerCase();
+            if (answer.equals("y") || answer.equals("yes")) {
+                report.addNote("The user ACCEPTED the offered slot.");
+                return true;
+            }
+            if (answer.equals("n") || answer.equals("no")) {
+                report.addNote("The user DECLINED the offered slot.");
+                return false;
+            }
+            out.println("Please answer y or n.");
+        }
     }
 
     private void massCancel(ArrayList<String> tokens) throws AirportException {

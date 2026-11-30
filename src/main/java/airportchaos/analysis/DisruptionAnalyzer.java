@@ -8,12 +8,7 @@ import airportchaos.util.TimeUtil;
 
 import java.util.ArrayList;
 
-/**
- * ANALYZE: counts DELAYED/CANCELLED flights per 5-minute bucket (by original start) on the
- * simulation date and finds the busiest range with MaxSubarray.
- */
 public class DisruptionAnalyzer {
-
     public static final int BUCKET_MINUTES = 5;
     public static final int BUCKETS_PER_DAY = TimeUtil.MINUTES_PER_DAY / BUCKET_MINUTES;
 

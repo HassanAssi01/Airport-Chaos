@@ -1,4 +1,3 @@
-# Interview demo: every module in one run (batch mode)
 LOAD data/airport_flights.csv
 STATS
 FIND B663197

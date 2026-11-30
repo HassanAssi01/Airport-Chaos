@@ -2,9 +2,7 @@ package airportchaos.cli;
 
 import java.util.Scanner;
 
-/** Numbered menu. Each option asks for its arguments and runs the matching command. */
 public class InteractiveMenu {
-
     private static final String DEFAULT_CSV = "data/airport_flights.csv";
 
     private CommandProcessor processor;
@@ -41,7 +39,7 @@ public class InteractiveMenu {
                 continue;
             }
             System.out.println("> " + command);
-            boolean keepGoing = processor.execute(command);   // false after an EXIT command
+            boolean keepGoing = processor.execute(command);
             if (!keepGoing) {
                 break;
             }
@@ -72,7 +70,6 @@ public class InteractiveMenu {
         System.out.println(" 0) Exit");
     }
 
-    /** Asks for the arguments of the chosen option and returns the command line (null = nothing to run). */
     private String buildCommand(int choice) {
         if (choice == 1) {
             String file = ask("CSV file [" + DEFAULT_CSV + "]");
@@ -158,7 +155,6 @@ public class InteractiveMenu {
                 + " " + quote(ask("Priority (1-3)"));
     }
 
-    /** Prints a prompt and reads one line (empty text if the input has ended). */
     private String ask(String prompt) {
         System.out.print(prompt + ": ");
         if (!scanner.hasNextLine()) {
@@ -167,7 +163,6 @@ public class InteractiveMenu {
         return scanner.nextLine().trim();
     }
 
-    /** Puts double quotes around a value so that values with spaces (timestamps) stay one argument. */
     private static String quote(String value) {
         return "\"" + value + "\"";
     }

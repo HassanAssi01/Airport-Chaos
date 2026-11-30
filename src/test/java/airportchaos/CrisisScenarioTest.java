@@ -17,20 +17,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * Fresh-load regression tests of the three
- * official scenarios on data/airport_flights.csv (checked through invariants, so they stay valid
- * for any file with the official schema).
- */
 class CrisisScenarioTest {
-
     private static AirportSystem freshLoad(String path) throws AirportException {
         AirportSystem system = new AirportSystem();
         system.loadCsv(path);
         return system;
     }
 
-    /** Snapshot "id start end status" of every flight, to detect unwanted movements. */
     private static String[] snapshot(AirportSystem system) {
         ArrayList<Flight> flights = system.getAllFlightsSortedById();
         String[] rows = new String[flights.size()];
@@ -40,8 +33,6 @@ class CrisisScenarioTest {
         }
         return rows;
     }
-
-    // official file: fresh-load regressions
 
     @Test
     void officialScenarioARegression() throws AirportException {
@@ -66,7 +57,7 @@ class CrisisScenarioTest {
             }
         }
         assertEquals(report.getTotalDelayMinutes(), delaySum);
-        // every flight NOT in the report is exactly where it was
+
         String[] after = snapshot(system);
         ArrayList<String> affected = report.getAffectedIds();
         for (int i = 0; i < before.length; i++) {
@@ -75,7 +66,7 @@ class CrisisScenarioTest {
                 assertEquals(before[i], after[i]);
             }
         }
-        // nothing active remains in the closure window on R1
+
         assertFalse(system.hasConflict("R1", closeStart, closeEnd));
         assertTrue(system.validateConsistency().isEmpty());
     }
@@ -92,7 +83,7 @@ class CrisisScenarioTest {
         assertEquals(requestedFree, report.getConflictIds().isEmpty());
         if (!requestedFree) {
             assertTrue(offered > request.getStartTime());
-            // every earlier 5-minute candidate really is blocked
+
             for (int t = request.getStartTime(); t < offered; t += 5) {
                 assertTrue(system.hasConflict("R1", t, t + 5));
             }

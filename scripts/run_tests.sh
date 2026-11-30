@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Test runner: compiles everything and runs the JUnit test suite.
-# Uses the Maven Wrapper (./mvnw), which downloads Maven automatically on first use,
-# so only Java 17+ needs to be installed. An installed "mvn" also works.
 set -e
 cd "$(dirname "$0")/.."
 if [ -x ./mvnw ]; then

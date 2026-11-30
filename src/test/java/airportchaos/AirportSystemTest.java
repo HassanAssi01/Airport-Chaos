@@ -16,12 +16,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 class AirportSystemTest {
-
     @Test
     void differentRunwaysNeverConflict() throws AirportException {
         AirportSystem system = new AirportSystem();
         system.addFlight(flight("A1", "R1", "09:00", "09:05", 1));
-        system.addFlight(flight("A2", "R2", "09:00", "09:05", 1));   // same interval, other runway
+        system.addFlight(flight("A2", "R2", "09:00", "09:05", 1));
         system.addFlight(flight("A3", "R3", "09:02", "09:07", 1));
         assertFalse(system.hasConflict("R4", at("09:00"), at("09:05")), "empty runway has no conflicts");
         assertTrue(system.hasConflict("R1", at("09:00"), at("09:05")));
@@ -41,12 +40,11 @@ class AirportSystemTest {
             assertTrue(error.getMessage().contains("A1") && error.getMessage().contains("A2"));
         }
         assertNull(system.findFlight("NEW"), "a rejected flight must not reach the registry");
-        system.addFlight(flight("FIT", "R1", "09:05", "09:10", 2));       // fits exactly in the gap
+        system.addFlight(flight("FIT", "R1", "09:05", "09:10", 2));
         try {
             system.addFlight(flight("A1", "R5", "13:00", "13:05", 1));
             fail("a duplicate ID must be rejected");
         } catch (AirportException expected) {
-            // expected: duplicate flight ID
         }
         assertTrue(system.validateConsistency().isEmpty());
     }
@@ -64,7 +62,6 @@ class AirportSystemTest {
             system.cancelFlight("T106");
             fail("cancelling twice must be rejected");
         } catch (AirportException expected) {
-            // expected: already cancelled
         }
 
         system.rescheduleFlight("T107", at("13:00"), null);
@@ -74,15 +71,13 @@ class AirportSystemTest {
         assertEquals(FlightStatus.DELAYED, moved.getStatus());
         assertEquals(30, moved.getDelayMinutes());
 
-        system.rescheduleFlight("T200", at("09:40"), "R3");                 // move to another runway
+        system.rescheduleFlight("T200", at("09:40"), "R3");
         assertEquals("R3", system.findFlight("T200").getRunway());
 
-        // reschedule into a conflict: nothing may change
         try {
             system.rescheduleFlight("T107", at("11:02"), null);
             fail("a conflicting reschedule must be rejected");
         } catch (AirportException expected) {
-            // expected: conflict with T105/T106
         }
         assertEquals(at("13:00"), system.findFlight("T107").getStartTime());
 

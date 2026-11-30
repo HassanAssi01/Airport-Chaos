@@ -2,14 +2,7 @@ package airportchaos.hashing;
 
 import java.util.Random;
 
-/**
- * FKS two-level perfect hashing for the 20 crisis rule IDs.
- * Both levels use h(x) = ((a*x + b) mod p) mod size with p = 1009.
- * Level 1 has n buckets; (a, b) are chosen again until the sum of s^2 is at most 4n.
- * Level 2 gives a bucket of s keys a table of size s^2; (a, b) are chosen again until it has no collisions.
- */
 public class PerfectHashTable {
-
     public static final int PRIME = 1009;
     public static final int EMPTY_SLOT = -1;
     public static final int[] RULE_IDS = {
@@ -23,11 +16,11 @@ public class PerfectHashTable {
     private int levelOneB;
     private int levelOneAttempts;
 
-    private int[] bucketSizes;          // s_j
-    private int[] secondA;              // a_j
-    private int[] secondB;              // b_j
-    private int[] secondAttempts;       // tries needed for each bucket
-    private int[][] secondTables;       // table of size s_j^2
+    private int[] bucketSizes;
+    private int[] secondA;
+    private int[] secondB;
+    private int[] secondAttempts;
+    private int[][] secondTables;
 
     private final Random random;
 
@@ -60,7 +53,6 @@ public class PerfectHashTable {
         return (int) ((((long) a * key + b) % PRIME) % size);
     }
 
-    /** Builds both levels: choose the level-1 function, group the keys, then build each level-2 table. */
     private void build(int[] keys) {
         chooseLevelOneFunction(keys);
         int[][] bucketKeys = groupKeysByBucket(keys);
@@ -73,7 +65,6 @@ public class PerfectHashTable {
         }
     }
 
-    /** Level 1: keep choosing random (a1, b1) until the sum of s^2 over all buckets is at most 4n. */
     private void chooseLevelOneFunction(int[] keys) {
         while (true) {
             levelOneAttempts++;
@@ -88,13 +79,12 @@ public class PerfectHashTable {
                 sumOfSquares += counts[j] * counts[j];
             }
             if (sumOfSquares <= 4 * keyCount) {
-                bucketSizes = counts;   // s_j for every bucket j
+                bucketSizes = counts;
                 return;
             }
         }
     }
 
-    /** Puts every key into the row of its level-1 bucket (a plain 2D array, row j has s_j keys). */
     private int[][] groupKeysByBucket(int[] keys) {
         int[][] bucketKeys = new int[bucketCount][];
         int[] filled = new int[bucketCount];
@@ -109,7 +99,6 @@ public class PerfectHashTable {
         return bucketKeys;
     }
 
-    /** Level 2 for bucket j: a table of size s^2; keep choosing random (a_j, b_j) until no two keys collide. */
     private void buildSecondLevelTable(int j, int[] keysInBucket) {
         int s = keysInBucket.length;
         if (s == 0) {
@@ -130,7 +119,7 @@ public class PerfectHashTable {
             for (int i = 0; i < s; i++) {
                 int slot = universalHash(secondA[j], secondB[j], keysInBucket[i], tableSize);
                 if (table[slot] != EMPTY_SLOT) {
-                    collisionFree = false;   // collision -> try new parameters
+                    collisionFree = false;
                     break;
                 }
                 table[slot] = keysInBucket[i];
@@ -141,7 +130,6 @@ public class PerfectHashTable {
         }
     }
 
-    /** O(1) worst-case membership test. */
     public boolean contains(int key) {
         if (key < 0) {
             return false;
@@ -155,7 +143,6 @@ public class PerfectHashTable {
         return secondTables[bucket][slot] == key;
     }
 
-    /** Shows the path of a lookup, e.g. "101 -> bucket 14 -> slot 1 -> PRESENT". */
     public String explainLookup(int key) {
         String answer = "ABSENT";
         if (contains(key)) {
@@ -173,7 +160,6 @@ public class PerfectHashTable {
         return key + " -> bucket " + bucket + " -> slot " + slot + " -> " + answer;
     }
 
-    /** Total number of level-2 slots = sum of s^2. */
     public int getSecondLevelSlots() {
         int total = 0;
         for (int j = 0; j < bucketCount; j++) {
@@ -182,7 +168,6 @@ public class PerfectHashTable {
         return total;
     }
 
-    /** Level-1 parameters, every non-empty bucket with its level-2 table, and the storage used. */
     public String getReport() {
         String text = "FKS perfect hashing: n = " + keyCount + " keys, p = " + PRIME + "\n";
         text += "Level 1: " + bucketCount + " buckets, a = " + levelOneA + ", b = " + levelOneB

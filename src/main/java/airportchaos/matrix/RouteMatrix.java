@@ -7,12 +7,7 @@ import airportchaos.util.AirportException;
 
 import java.util.ArrayList;
 
-/**
- * Origin-to-destination flight-count matrix A (airports in alphabetical order) and A x A,
- * which counts two-leg routes. It does not represent passengers or real connections.
- */
 public class RouteMatrix {
-
     private ArrayList<String> airports;
     private int[][] counts;
 
@@ -21,16 +16,15 @@ public class RouteMatrix {
         if (flights.isEmpty()) {
             throw new AirportException("No flights loaded - run LOAD first");
         }
-        // 1) collect every airport code once (linear search for duplicates; there are only a few airports)
+
         ArrayList<String> uniqueCodes = new ArrayList<>();
         for (int i = 0; i < flights.size(); i++) {
             addIfMissing(uniqueCodes, flights.get(i).getOrigin());
             addIfMissing(uniqueCodes, flights.get(i).getDestination());
         }
-        // 2) put them in lexicographic order with our own insertion sort
+
         airports = SortingAlgorithms.insertionSortStrings(uniqueCodes);
 
-        // 3) count the flights for every (origin, destination) pair
         int n = airports.size();
         counts = new int[n][n];
         for (int i = 0; i < flights.size(); i++) {
@@ -49,7 +43,6 @@ public class RouteMatrix {
         list.add(code);
     }
 
-    /** Binary search in the sorted airport list. Returns -1 if the code is not there. */
     private static int findIndex(ArrayList<String> sortedCodes, String code) {
         int low = 0;
         int high = sortedCodes.size() - 1;

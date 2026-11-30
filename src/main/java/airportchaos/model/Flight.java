@@ -2,12 +2,7 @@ package airportchaos.model;
 
 import airportchaos.util.TimeUtil;
 
-/**
- * One flight. Times are minutes since 2000-01-01 00:00 (see TimeUtil).
- * originalStart/originalEnd never change; startTime/endTime are the current slot.
- */
 public class Flight {
-
     private final String flightId;
     private final String airline;
     private final String origin;
@@ -50,18 +45,15 @@ public class Flight {
     public void setRunway(String runway) { this.runway = runway; }
     public void setStatus(FlightStatus status) { this.status = status; }
 
-    /** Moves the flight to a new interval (used only by the scheduler, which keeps the BST in sync). */
     public void setTimes(int newStart, int newEnd) {
         this.startTime = newStart;
         this.endTime = newEnd;
     }
 
-    /** Duration is always computed from the data, never hard-coded. */
     public int getDuration() {
         return endTime - startTime;
     }
 
-    /** Delay in minutes relative to the ORIGINAL scheduled start (0 if not later). */
     public int getDelayMinutes() {
         if (status == FlightStatus.CANCELLED) {
             return 0;
@@ -73,7 +65,6 @@ public class Flight {
         return delay;
     }
 
-    /** A flight is "active" (it occupies its runway BST) unless it is cancelled. */
     public boolean isActive() {
         return status != FlightStatus.CANCELLED;
     }

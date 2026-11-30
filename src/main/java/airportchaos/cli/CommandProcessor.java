@@ -24,18 +24,13 @@ import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-/**
- * Reads a command line, splits it into tokens and runs the command.
- * Used by the menu, batch mode and the tests. Errors are printed as "ERROR: ...".
- */
 public class CommandProcessor {
-
     private static final int DEFAULT_LIST_LIMIT = 20;
 
     private final AirportSystem system;
     private final CrisisManager crisisManager;
     private final PrintStream out;
-    /** Where to read the user's yes/no answer for EMERGENCY_INSERT. null = batch mode (no user to ask). */
+
     private Scanner userInput = null;
 
     public CommandProcessor(PrintStream out) {
@@ -44,14 +39,10 @@ public class CommandProcessor {
         this.crisisManager = new CrisisManager(system);
     }
 
-    /** Called by the interactive menu so EMERGENCY_INSERT can ask the user to accept or decline an offered slot. */
     public void setUserInput(Scanner userInput) {
         this.userInput = userInput;
     }
 
-    // tokenizing
-
-    /** Splits a line into tokens. "quoted text" is one token; an unquoted date + time is joined into one. */
     public static ArrayList<String> tokenize(String line) throws AirportException {
         ArrayList<String> raw = new ArrayList<>();
         StringBuilder current = new StringBuilder();
@@ -92,9 +83,6 @@ public class CommandProcessor {
         return tokens;
     }
 
-    // batch mode
-
-    /** Runs every line of a command file. Blank lines and lines starting with '#' are skipped. */
     public void runBatchFile(String path) throws AirportException {
         ArrayList<String> lines = new ArrayList<>();
         try {
@@ -117,14 +105,11 @@ public class CommandProcessor {
             out.println("> " + trimmed);
             boolean keepGoing = execute(trimmed);
             if (!keepGoing) {
-                break;   // the file contained EXIT
+                break;
             }
         }
     }
 
-    // dispatcher
-
-    /** Executes one command line. Returns false when the user asked to exit. */
     public boolean execute(String line) {
         try {
             ArrayList<String> tokens = tokenize(line);
@@ -180,13 +165,10 @@ public class CommandProcessor {
         } catch (AirportException e) {
             out.println("ERROR: " + e.getMessage());
         } catch (RuntimeException e) {
-            // safety net: a programming mistake must not crash the whole session
             out.println("ERROR: unexpected problem: " + e);
         }
         return true;
     }
-
-    // argument helpers
 
     private static void expectArgs(ArrayList<String> tokens, int min, int max, String usage) throws AirportException {
         int args = tokens.size() - 1;
@@ -212,8 +194,6 @@ public class CommandProcessor {
     private String interval(int start, int end) {
         return "[" + TimeUtil.format(start) + ", " + TimeUtil.formatClock(end) + ")";
     }
-
-    // commands
 
     private void load(ArrayList<String> tokens) throws AirportException {
         expectArgs(tokens, 1, 1, "LOAD <csv_file>");
@@ -286,7 +266,7 @@ public class CommandProcessor {
         int oldEnd = flight.getEndTime();
         String oldRunway = flight.getRunway();
         int newStart = TimeUtil.parse(tokens.get(2));
-        String newRunway = null;   // null = keep the same runway
+        String newRunway = null;
         if (tokens.size() == 4) {
             newRunway = tokens.get(3);
         }
@@ -304,7 +284,7 @@ public class CommandProcessor {
         if (start >= end) {
             throw new AirportException("start must be before end");
         }
-        boolean conflict = system.hasConflict(runway, start, end);   // O(h): predecessor + successor only
+        boolean conflict = system.hasConflict(runway, start, end);
         if (!conflict) {
             out.println("CHECK_CONFLICT " + runway + " " + interval(start, end) + ": NO conflict (slot is free)");
             return;
@@ -338,7 +318,6 @@ public class CommandProcessor {
         } else if (offered == request.getStartTime()) {
             crisisManager.insertEmergency(request, offered, report);
         } else if (userAcceptsSlot(request, offered, report)) {
-            // the requested slot is taken: insert at the offered free slot (existing flights are not moved)
             crisisManager.insertEmergency(request, offered, report);
         } else {
             report.addNote("Flight NOT inserted.");
@@ -346,10 +325,6 @@ public class CommandProcessor {
         out.println(report.format());
     }
 
-    /**
-     * The requested slot is taken, so the earliest conflict-free slot is offered.
-     * Interactive menu: the user answers y or n. Batch mode: nobody can answer, so the slot is accepted automatically.
-     */
     private boolean userAcceptsSlot(Flight request, int offered, CrisisReport report) {
         if (userInput == null) {
             report.addNote("Batch mode: the offered slot is accepted automatically (no user to ask).");
@@ -391,7 +366,7 @@ public class CommandProcessor {
         if (tokens.size() == 2) {
             limit = parseInt(tokens.get(1), "limit");
         }
-        // input: flights in exact ID order, so stability is visible (IDs stay ascending inside each priority)
+
         ArrayList<Flight> input = system.getAllFlightsSortedById();
         ArrayList<Flight> sorted = SortingAlgorithms.countingSortByPriority(input);
         int[] perPriority = new int[4];
@@ -415,7 +390,7 @@ public class CommandProcessor {
         if (tokens.size() == 2) {
             limit = parseInt(tokens.get(1), "limit");
         }
-        ArrayList<Flight> input = system.getRegistry().getAllFlights();   // hash-slot order = unsorted
+        ArrayList<Flight> input = system.getRegistry().getAllFlights();
         ArrayList<Flight> sorted = SortingAlgorithms.radixSortByNumericKey(input);
         out.println("SORT_ID: LSD radix sort (one base-63 digit per pass) on numericKey(id) = first "
                 + SortingAlgorithms.NUMERIC_KEY_LENGTH + " chars in base " + SortingAlgorithms.NUMERIC_KEY_BASE
@@ -436,7 +411,6 @@ public class CommandProcessor {
         }
     }
 
-    /** True if both lists hold the same flight objects in the same order. */
     private static boolean sameOrder(ArrayList<Flight> first, ArrayList<Flight> second) {
         if (first.size() != second.size()) {
             return false;
@@ -464,7 +438,6 @@ public class CommandProcessor {
         out.println(new DisruptionAnalyzer(system).analyze());
     }
 
-    /** MATRIX: the route-count matrix A and A x A, then the odd/even random-matrix correctness check. */
     private void matrix() throws AirportException {
         requireLoaded();
         out.println(new RouteMatrix(system).report());
@@ -474,7 +447,7 @@ public class CommandProcessor {
     private void perfectHash(ArrayList<String> tokens) throws AirportException {
         PerfectHashTable table = new PerfectHashTable();
         out.println(table.getReport());
-        // the IDs to look up: the ones typed after the command, or a default mix of present/absent IDs
+
         int[] queries = {101, 173, 283, 100, 102, 200, 284, 1000};
         if (tokens.size() > 1) {
             queries = new int[tokens.size() - 1];

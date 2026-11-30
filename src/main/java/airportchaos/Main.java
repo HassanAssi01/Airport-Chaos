@@ -6,20 +6,13 @@ import airportchaos.util.AirportException;
 
 import java.util.Scanner;
 
-/**
- * Starts the program.
- *   no arguments       -> interactive menu
- *   --batch <file>     -> run a command file
- *   --cmd "<command>"  -> run one or more commands
- */
 public class Main {
-
     public static void main(String[] args) {
         CommandProcessor processor = new CommandProcessor(System.out);
 
         if (args.length == 0) {
             Scanner scanner = new Scanner(System.in);
-            processor.setUserInput(scanner);   // lets EMERGENCY_INSERT ask "accept the offered slot? (y/n)"
+            processor.setUserInput(scanner);
             new InteractiveMenu(processor, scanner).run();
             return;
         }

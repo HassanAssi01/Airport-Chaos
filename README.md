@@ -3,7 +3,7 @@
 CSC310 Algorithms and Data Structures, LAU – CP3 final project.
 Console program for flight scheduling and crisis recovery, written in Java.
 
-**Team:** Hassan Assi (_ID_), Mohammad Chehade, Ahmad Hussein
+**Team:** Hassan Assi, Mohammad Chehade, Ahmad Hussein
 **Interview tag:** `interview-2026-11-28`
 
 ## Requirements

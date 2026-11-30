@@ -1,6 +1,6 @@
 # AI and Tool-Use Disclosure
 
-The handout (Section 7) asks every team to disclose AI assistance and external sources: the tool, its purpose and the code it affected. This file is our disclosure. **The team must review and complete it before submission.**
+The handout (Section 7) asks every team to disclose AI assistance and external sources: the tool, its purpose and the code it affected. This file is our disclosure.
 
 ## How we worked with AI
 

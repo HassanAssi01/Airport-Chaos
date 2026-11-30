@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Runs the three official scenarios, EACH from a fresh LOAD (never chained),
-# and saves the outputs to docs/scenario_results/.
 set -e
 cd "$(dirname "$0")/.."
 scripts/build.sh > /dev/null

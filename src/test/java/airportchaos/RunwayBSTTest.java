@@ -15,7 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RunwayBSTTest {
-
     private static String ids(ArrayList<Flight> flights) {
         StringBuilder sb = new StringBuilder();
         for (Flight flight : flights) {
@@ -24,7 +23,6 @@ class RunwayBSTTest {
         return sb.toString().trim();
     }
 
-    /** Root 10:00 with children 09:00 / 11:00 and grandchildren. */
     private static RunwayBST sampleTree() {
         RunwayBST tree = new RunwayBST("R1");
         tree.insert(flight("M", "R1", "10:00", "10:05", 1));
@@ -52,13 +50,13 @@ class RunwayBSTTest {
         RunwayBST tree = sampleTree();
         assertEquals("G", tree.predecessor(at("10:00"), "M").getFlightId());
         assertEquals("P", tree.successor(at("10:00"), "M").getFlightId());
-        assertEquals("M", tree.predecessor(at("10:15"), "").getFlightId());   // key not in tree
+        assertEquals("M", tree.predecessor(at("10:15"), "").getFlightId());
         assertEquals("P", tree.successor(at("10:15"), "").getFlightId());
         assertNull(tree.predecessor(at("08:30"), "B"));
         assertNull(tree.successor(at("11:30"), "X"));
         BSTNode[] around = tree.neighbors(at("09:30"));
-        assertEquals("D", around[0].getFlightId());           // starts strictly before 09:30
-        assertEquals("G", around[1].getFlightId());           // first start at/after 09:30
+        assertEquals("D", around[0].getFlightId());
+        assertEquals("G", around[1].getFlightId());
     }
 
     @Test

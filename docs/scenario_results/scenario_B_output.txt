@@ -5,23 +5,23 @@ Loaded 1000 flight(s), rejected 0 row(s).
 Runways: 5, registry size: 1000, hash table size m = 2048
 
 > CHECK_CONFLICT R1 "2026-11-27 09:00" "2026-11-27 09:05"
-CHECK_CONFLICT R1 [2026-11-27 09:00, 09:05): CONFLICT with A263519
+CHECK_CONFLICT R1 [2026-11-27 09:00, 09:05): CONFLICT with F910078
 
 > EMERGENCY_INSERT EM90001 EM JFK BOS R1 "2026-11-27 09:00" "2026-11-27 09:05" 1
 ===== EMERGENCY_INSERT EM90001 on R1 =====
-Requested interval [2026-11-27 09:00, 09:05) on R1 CONFLICTS with: A263519
-Earliest feasible later slot: [2026-11-27 10:10, 10:15) (70 min after the request). Existing flights are NOT moved.
-The offered conflict-free slot is accepted.
-Inserted EM90001 at [2026-11-27 10:10, 10:15) on R1 (OLD column = requested interval).
-Conflicting flight IDs: A263519
+Requested interval [2026-11-27 09:00, 09:05) on R1 CONFLICTS with: F910078
+Earliest feasible later slot: [2026-11-27 23:20, 23:25) (860 min after the request). Existing flights are NOT moved.
+Batch mode: the offered slot is accepted automatically (no user to ask).
+Inserted EM90001 at [2026-11-27 23:20, 23:25) on R1 (OLD column = requested interval).
+Conflicting flight IDs: F910078
 #    FLIGHT    RWY  P  OLD [start, end)              NEW [start, end)              STATUS    DELAY
-1    EM90001   R1   1  [2026-11-27 09:00, 09:05)     [2026-11-27 10:10, 10:15)     SCHEDULED 0 min
+1    EM90001   R1   1  [2026-11-27 09:00, 09:05)     [2026-11-27 23:20, 23:25)     SCHEDULED 0 min
 Affected IDs: EM90001
 TOTALS: affected=1, delayed=0, cancelled=0, total delay=0 minutes
 
 > FIND EM90001
-FOUND in 1 probe(s): EM90001   EM  JFK ->BOS  R1  [2026-11-27 10:10, 10:15) P1 SCHEDULED
-  original slot [2026-11-27 10:10, 10:15), duration 5 min, delay 0 min
+FOUND in 3 probe(s): EM90001   EM  JFK ->BOS  R1  [2026-11-27 23:20, 23:25) P1 SCHEDULED
+  original slot [2026-11-27 23:20, 23:25), duration 5 min, delay 0 min
   BST R1: present
 
 > STATS
@@ -30,15 +30,15 @@ Loaded file: data/airport_flights.csv
 Flights in registry: 1001  (SCHEDULED 1001, DELAYED 0, CANCELLED 0)
 Total delay minutes: 0
 Runways (active flights in BST):
-  R1   active= 201  height= 199  first=2026-11-27 00:00  last=2026-11-27 19:35
-  R2   active= 200  height= 199  first=2026-11-27 00:00  last=2026-11-27 21:30
-  R3   active= 200  height= 199  first=2026-11-27 00:10  last=2026-11-27 20:25
-  R4   active= 200  height= 199  first=2026-11-27 00:05  last=2026-11-27 20:05
-  R5   active= 200  height= 199  first=2026-11-27 00:00  last=2026-11-27 21:55
+  R1   active= 201  height=  15  first=2026-11-27 00:00  last=2026-11-27 23:20
+  R2   active= 200  height=  14  first=2026-11-27 00:00  last=2026-11-27 23:13
+  R3   active= 200  height=  13  first=2026-11-27 00:00  last=2026-11-27 23:13
+  R4   active= 200  height=  15  first=2026-11-27 00:00  last=2026-11-27 23:13
+  R5   active= 200  height=  13  first=2026-11-27 00:00  last=2026-11-27 23:13
 Hash registry (universal hashing + linear probing)
   h(k) = ((a*k + b) mod p) mod m, p = 2147483647, a = 1615526489, b = 1909048765, m = 2048
   encoding k = polynomial base 31 over ASCII codes, mod p
   entries = 1001, tombstones = 0, load factor = 0.489 (max 0.50)
-  collisions during inserts = 766, resizes = 7
-  avg probes per lookup = 1.770 over 2004 lookups, last operation probes = 1
+  collisions during inserts = 654, resizes = 7
+  avg probes per lookup = 1.659 over 2004 lookups, last operation probes = 3
 Registry/BST consistency: OK

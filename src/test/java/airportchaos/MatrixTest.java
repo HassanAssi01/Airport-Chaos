@@ -8,7 +8,6 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class MatrixTest {
-
     @Test
     void strassenMatchesClassicalOnOddAndEvenSizes() {
         Random random = new Random(7);

@@ -9,7 +9,6 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AnalysisTest {
-
     @Test
     void divideAndConquerMatchesBruteForceOnRandomArrays() {
         Random random = new Random(310);
@@ -17,7 +16,6 @@ class AnalysisTest {
             int n = 1 + random.nextInt(60);
             int[] values = new int[n];
             for (int i = 0; i < n; i++) {
-                // mostly small non-negative counts (like disruption loads) with some negatives and zeros
                 if (random.nextInt(10) < 7) {
                     values[i] = random.nextInt(4);
                 } else {

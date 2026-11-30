@@ -1,8 +1,6 @@
 package airportchaos.analysis;
 
-/** A range [left, right] and its sum. */
 public class SubarrayResult {
-
     private int left;
     private int right;
     private long sum;
@@ -21,7 +19,6 @@ public class SubarrayResult {
         return right - left + 1;
     }
 
-    /** True if both results describe exactly the same range and sum. */
     public boolean sameAs(SubarrayResult other) {
         return left == other.left && right == other.right && sum == other.sum;
     }

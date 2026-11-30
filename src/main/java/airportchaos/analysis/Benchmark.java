@@ -13,13 +13,7 @@ import airportchaos.util.Trace;
 import java.util.ArrayList;
 import java.util.Random;
 
-/**
- * BENCHMARK: hash lookups at several load factors, BST with sorted vs shuffled keys,
- * counting/radix sort vs merge sort, classical vs Strassen. Each result is the median of
- * REPEATS timed runs after WARMUP_RUNS untimed runs. All data uses fixed seeds.
- */
 public class Benchmark {
-
     public static final int REPEATS = 5;
     public static final int WARMUP_RUNS = 3;
     private static final String DAY = "2026-11-27";
@@ -33,7 +27,7 @@ public class Benchmark {
 
     public String run() throws AirportException {
         boolean traceWasOn = Trace.enabled;
-        Trace.enabled = false;   // tracing would dominate the timings
+        Trace.enabled = false;
         String mode = "QUICK";
         if (fullMode) {
             mode = "FULL";
@@ -58,8 +52,6 @@ public class Benchmark {
         out.append("Method: ").append(REPEATS).append(" repeats per measurement, median reported, " + WARMUP_RUNS + " untimed warm-up runs; fixed seeds.\n");
     }
 
-    // 1. hashing
-
     private void benchmarkHashing() throws AirportException {
         int tableSize = 16384;
         if (fullMode) {
@@ -74,7 +66,7 @@ public class Benchmark {
 
         for (double alpha : loadFactors) {
             int n = (int) (alpha * tableSize);
-            FlightHashTable table = new FlightHashTable(tableSize, 0.95, FlightHashTable.DEFAULT_SEED);   // 0.95 > 0.90: never resizes
+            FlightHashTable table = new FlightHashTable(tableSize, 0.95, FlightHashTable.DEFAULT_SEED);
             for (int i = 0; i < n; i++) {
                 table.insert(pool.get(i));
             }
@@ -103,7 +95,7 @@ public class Benchmark {
                 }
                 long end = System.nanoTime();
                 failProbes = table.getAverageLookupProbes();
-                if (run >= WARMUP_RUNS) {             // warm-up runs are not recorded
+                if (run >= WARMUP_RUNS) {
                     int r = run - WARMUP_RUNS;
                     successTimes[r] = middle - start;
                     failTimes[r] = end - middle2;
@@ -118,8 +110,6 @@ public class Benchmark {
         out.append("Interpretation: expected O(1) per operation while alpha stays bounded; probes grow like 1/(1-alpha)\n"
                 + "(successful) and 1/(1-alpha)^2 (unsuccessful), which is why the registry resizes at alpha = 0.5.\n");
     }
-
-    // 2. BST
 
     private void benchmarkBst() {
         int[] sizes = {1000, 2000, 4000};
@@ -136,7 +126,7 @@ public class Benchmark {
             }
             Flight[] shuffledFlights = sortedFlights.clone();
             Random random = new Random(42);
-            for (int i = n - 1; i > 0; i--) {          // Fisher-Yates shuffle
+            for (int i = n - 1; i > 0; i--) {
                 int j = random.nextInt(i + 1);
                 Flight temp = shuffledFlights[i];
                 shuffledFlights[i] = shuffledFlights[j];
@@ -174,8 +164,6 @@ public class Benchmark {
         out.append(String.format("%-7d %-9s %-8d %-14.3f %-14.3f%n", n, label, height,
                 median(insertTimes) / 1e6, median(searchTimes) / 1e6));
     }
-
-    // 3. sorting
 
     private void benchmarkSorting() throws AirportException {
         int[] sizes = {10000, 100000};
@@ -218,8 +206,6 @@ public class Benchmark {
                 + "O(n log n) and must respect the Omega(n log n) comparison lower bound.\n");
     }
 
-    // 4. matrices
-
     private void benchmarkMatrices() {
         int[] sizes = {16, 32, 64, 128, 256};
         if (fullMode) {
@@ -234,7 +220,7 @@ public class Benchmark {
             int[][] b = MatrixOperations.randomMatrix(n, 9, random);
             int repeats = REPEATS;
             if (n >= 256) {
-                repeats = 3;   // the big sizes are slow, so fewer timed runs
+                repeats = 3;
             }
             long[] classical = new long[repeats];
             long[] strassen = new long[repeats];
@@ -276,9 +262,6 @@ public class Benchmark {
                 + "The cutoff lets Strassen recurse only while the sub-problems are large enough to profit.");
     }
 
-    // helpers
-
-    /** Median using a small insertion sort (no library sort). */
     private static long median(long[] values) {
         long[] copy = values.clone();
         for (int i = 1; i < copy.length; i++) {

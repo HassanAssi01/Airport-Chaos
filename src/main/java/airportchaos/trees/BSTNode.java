@@ -2,9 +2,7 @@ package airportchaos.trees;
 
 import airportchaos.model.Flight;
 
-/** BST node: key (startTime, flightId), the end time and the flight. */
 public class BSTNode {
-
     int startTime;
     String flightId;
     int endTime;

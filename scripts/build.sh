@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Compiles the application with plain javac (no Maven needed) into out/.
 set -e
 cd "$(dirname "$0")/.."
 rm -rf out

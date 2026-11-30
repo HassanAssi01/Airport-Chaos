@@ -1,4 +1,3 @@
-# Scenario A - RUNWAY_CLOSURE (fresh load, not chained with other scenarios)
 LOAD data/airport_flights.csv
 STATS
 LIST_RUNWAY R1

@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SortingTest {
-
     private static String ids(ArrayList<Flight> flights) {
         StringBuilder sb = new StringBuilder();
         for (Flight flight : flights) {

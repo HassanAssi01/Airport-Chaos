@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Runs the experiment suite. Usage: scripts/run_benchmarks.sh [QUICK|FULL]   (default QUICK)
 set -e
 cd "$(dirname "$0")/.."
 MODE="${1:-QUICK}"

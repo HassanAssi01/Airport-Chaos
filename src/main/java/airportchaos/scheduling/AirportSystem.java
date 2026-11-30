@@ -13,12 +13,7 @@ import airportchaos.util.Trace;
 
 import java.util.ArrayList;
 
-/**
- * Keeps the registry (all flights, including cancelled ones) and one BST per runway
- * (active flights only) in sync. Every change to a flight goes through this class.
- */
 public class AirportSystem {
-
     public static final int SLOT_STEP_MINUTES = 5;
 
     private FlightHashTable registry;
@@ -31,21 +26,17 @@ public class AirportSystem {
         loadedFile = null;
     }
 
-    /** Clears everything and loads a CSV file (so each scenario starts from a fresh load). */
     public CsvLoader loadCsv(String path) throws AirportException {
         registry = new FlightHashTable();
         runways = new ArrayList<>();
         loadedFile = null;
-        String resolvedPath = CsvLoader.resolvePath(path);   // "airport_flights.csv" also finds data/airport_flights.csv
+        String resolvedPath = CsvLoader.resolvePath(path);
         CsvLoader loader = new CsvLoader();
         loader.load(resolvedPath, this);
         loadedFile = resolvedPath;
         return loader;
     }
 
-    // runways
-
-    /** Returns the runway tree with this name, or null. Linear search: there are only a few runways. */
     public RunwayBST findRunway(String name) {
         for (int i = 0; i < runways.size(); i++) {
             if (runways.get(i).getRunwayName().equals(name)) {
@@ -55,7 +46,6 @@ public class AirportSystem {
         return null;
     }
 
-    /** Returns the runway tree, creating it if it is new (the list is kept in order R1, R2, ..., R10). */
     public RunwayBST getOrCreateRunway(String name) throws AirportException {
         CsvLoader.validateRunway(name);
         RunwayBST runway = findRunway(name);
@@ -84,8 +74,6 @@ public class AirportSystem {
         return runways;
     }
 
-    // queries
-
     public Flight findFlight(String flightId) {
         return registry.get(flightId);
     }
@@ -102,17 +90,14 @@ public class AirportSystem {
         return registry;
     }
 
-    /** All registry flights in exact flight-ID order (gives deterministic output). */
     public ArrayList<Flight> getAllFlightsSortedById() {
         return SortingAlgorithms.radixSortByNumericKey(registry.getAllFlights());
     }
 
-    /** Active flights of one runway in (start, id) order. */
     public ArrayList<Flight> listRunway(String runwayName) throws AirportException {
         return requireRunway(runwayName).inorder();
     }
 
-    /** Flights on the runway that overlap [start, end). A runway with no flights has no conflicts. */
     public ArrayList<Flight> findConflicts(String runwayName, int startTime, int endTime) throws AirportException {
         CsvLoader.validateRunway(runwayName);
         RunwayBST runway = findRunway(runwayName);
@@ -122,7 +107,6 @@ public class AirportSystem {
         return runway.findConflicts(startTime, endTime);
     }
 
-    /** O(h) yes/no conflict check using predecessor/successor. */
     public boolean hasConflict(String runwayName, int startTime, int endTime) throws AirportException {
         CsvLoader.validateRunway(runwayName);
         RunwayBST runway = findRunway(runwayName);
@@ -132,7 +116,6 @@ public class AirportSystem {
         return runway.hasConflict(startTime, endTime);
     }
 
-    /** First start >= fromTime (5-minute steps) where [start, start + duration) is free, or -1 after latestStart. */
     public int findEarliestFreeSlot(String runwayName, int fromTime, int duration, int latestStart) throws AirportException {
         int candidate = fromTime;
         while (candidate <= latestStart) {
@@ -144,9 +127,6 @@ public class AirportSystem {
         return -1;
     }
 
-    // changes (always keep both structures in sync)
-
-    /** Adds a flight. Rejects duplicate IDs and runway conflicts. Cancelled flights go into the registry only. */
     public void addFlight(Flight flight) throws AirportException {
         if (registry.contains(flight.getFlightId())) {
             throw new AirportException("Duplicate flight ID '" + flight.getFlightId() + "'");
@@ -164,7 +144,6 @@ public class AirportSystem {
         registry.insert(flight);
     }
 
-    /** Cancels an active flight: removed from its BST, kept in the registry as CANCELLED. */
     public void cancelFlight(String flightId) throws AirportException {
         Flight flight = requireFlight(flightId);
         if (!flight.isActive()) {
@@ -174,7 +153,6 @@ public class AirportSystem {
         flight.setStatus(FlightStatus.CANCELLED);
     }
 
-    /** Removes the flight from its runway BST (the registry is not touched). */
     public void removeFromTree(Flight flight) throws AirportException {
         RunwayBST runway = requireRunway(flight.getRunway());
         boolean removed = runway.delete(flight.getStartTime(), flight.getFlightId());
@@ -183,7 +161,6 @@ public class AirportSystem {
         }
     }
 
-    /** Puts a flight that is not in any tree at a new start time (same duration). The slot must be free. */
     public void placeFlight(Flight flight, int newStart) throws AirportException {
         int duration = flight.getDuration();
         flight.setTimes(newStart, newStart + duration);
@@ -193,7 +170,6 @@ public class AirportSystem {
         }
     }
 
-    /** Moves an active flight (same duration, optionally another runway). Nothing changes if the new slot conflicts. */
     public void rescheduleFlight(String flightId, int newStart, String newRunwayName) throws AirportException {
         Flight flight = requireFlight(flightId);
         if (!flight.isActive()) {
@@ -207,15 +183,15 @@ public class AirportSystem {
         int duration = flight.getDuration();
         int oldStart = flight.getStartTime();
 
-        removeFromTree(flight);   // take it out first so it does not conflict with itself
+        removeFromTree(flight);
         ArrayList<Flight> conflicts = findConflicts(targetRunway, newStart, newStart + duration);
         if (!conflicts.isEmpty()) {
-            placeFlight(flight, oldStart);   // put it back exactly where it was
+            placeFlight(flight, oldStart);
             throw new AirportException("Cannot reschedule " + flightId + ": conflicts with " + idList(conflicts));
         }
         flight.setRunway(targetRunway);
         placeFlight(flight, newStart);
-        // a flight that now leaves later than originally planned counts as DELAYED
+
         if (newStart > flight.getOriginalStart()) {
             flight.setStatus(FlightStatus.DELAYED);
         } else {
@@ -223,7 +199,6 @@ public class AirportSystem {
         }
     }
 
-    /** Removes a flight record completely (registry tombstone + BST delete). */
     public Flight deleteFlight(String flightId) throws AirportException {
         Flight flight = requireFlight(flightId);
         if (flight.isActive()) {
@@ -233,21 +208,11 @@ public class AirportSystem {
         return flight;
     }
 
-    // consistency
-
-    /**
-     * Checks that the registry and the BSTs agree. Returns the list of problems (empty = consistent).
-     *   1. every active flight is in its own runway BST, and no cancelled flight is;
-     *   2. the BSTs together hold exactly as many nodes as there are active flights
-     *      (together with 1, this means no BST holds an extra, duplicate or foreign flight);
-     *   3. every BST is in key order with no overlapping intervals.
-     */
     public ArrayList<String> validateConsistency() {
         boolean traceWasOn = Trace.enabled;
-        Trace.enabled = false;   // this check performs many searches; keep the trace readable
+        Trace.enabled = false;
         ArrayList<String> problems = new ArrayList<>();
 
-        // 1. registry -> BSTs
         int activeCount = 0;
         ArrayList<Flight> allFlights = registry.getAllFlights();
         for (int i = 0; i < allFlights.size(); i++) {
@@ -269,7 +234,6 @@ public class AirportSystem {
             }
         }
 
-        // 2. node count and 3. order / no overlap
         int treeCount = 0;
         for (int r = 0; r < runways.size(); r++) {
             RunwayBST runway = runways.get(r);
@@ -286,8 +250,6 @@ public class AirportSystem {
         Trace.enabled = traceWasOn;
         return problems;
     }
-
-    // statistics
 
     public int countByStatus(FlightStatus status) {
         int count = 0;
@@ -346,7 +308,6 @@ public class AirportSystem {
         return text;
     }
 
-    /** "A1, B2, C3" - the IDs of a list of flights, separated by commas. */
     public static String idList(ArrayList<Flight> flights) {
         String text = "";
         for (int i = 0; i < flights.size(); i++) {

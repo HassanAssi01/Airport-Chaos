@@ -5,9 +5,7 @@ import airportchaos.util.TimeUtil;
 
 import java.util.ArrayList;
 
-/** Result of a crisis command: one entry per affected flight, conflicts, notes and totals. */
 public class CrisisReport {
-
     private String title;
     private ArrayList<ReportEntry> entries = new ArrayList<>();
     private ArrayList<String> conflictIds = new ArrayList<>();
@@ -62,7 +60,6 @@ public class CrisisReport {
         return ids;
     }
 
-    /** The full printable report. */
     public String format() {
         String text = "===== " + title + " =====\n";
         for (int i = 0; i < notes.size(); i++) {

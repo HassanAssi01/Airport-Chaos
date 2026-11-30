@@ -2,16 +2,9 @@ package airportchaos.matrix;
 
 import java.util.Random;
 
-/**
- * Classical O(n^3) multiplication and Strassen's algorithm (7 products).
- * Strassen pads the matrices with zeros to a power of two and crops the result.
- * Blocks of size <= STRASSEN_CUTOFF (32) are multiplied with the classical method.
- */
 public class MatrixOperations {
-
     public static final int STRASSEN_CUTOFF = 32;
 
-    /** Textbook O(n^3) multiplication: C[i][j] = sum over k of A[i][k] * B[k][j]. */
     public static int[][] classicalMultiply(int[][] a, int[][] b) {
         checkSquare(a, b);
         int n = a.length;
@@ -32,7 +25,6 @@ public class MatrixOperations {
         return strassenMultiply(a, b, STRASSEN_CUTOFF);
     }
 
-    /** Pads to a power of two, runs the recursion, and crops the result. */
     public static int[][] strassenMultiply(int[][] a, int[][] b, int cutoff) {
         checkSquare(a, b);
         int n = a.length;
@@ -61,7 +53,6 @@ public class MatrixOperations {
         int[][] b21 = subMatrix(b, half, 0, half);
         int[][] b22 = subMatrix(b, half, half, half);
 
-        // the seven Strassen products
         int[][] m1 = strassenRecursive(add(a11, a22), add(b11, b22), cutoff);
         int[][] m2 = strassenRecursive(add(a21, a22), b11, cutoff);
         int[][] m3 = strassenRecursive(a11, subtract(b12, b22), cutoff);
@@ -70,7 +61,6 @@ public class MatrixOperations {
         int[][] m6 = strassenRecursive(subtract(a21, a11), add(b11, b12), cutoff);
         int[][] m7 = strassenRecursive(subtract(a12, a22), add(b21, b22), cutoff);
 
-        // C11 = M1 + M4 - M5 + M7, C12 = M3 + M5, C21 = M2 + M4, C22 = M1 - M2 + M3 + M6
         int[][] c11 = add(subtract(add(m1, m4), m5), m7);
         int[][] c12 = add(m3, m5);
         int[][] c21 = add(m2, m4);
@@ -84,8 +74,6 @@ public class MatrixOperations {
         return result;
     }
 
-    // helpers
-
     public static int nextPowerOfTwo(int n) {
         int power = 1;
         while (power < n) {
@@ -94,7 +82,6 @@ public class MatrixOperations {
         return power;
     }
 
-    /** Copies the matrix into the top-left corner of a size x size zero matrix. */
     public static int[][] pad(int[][] matrix, int size) {
         int[][] result = new int[size][size];
         for (int i = 0; i < matrix.length; i++) {
@@ -105,7 +92,6 @@ public class MatrixOperations {
         return result;
     }
 
-    /** Keeps only the top-left size x size block. */
     public static int[][] crop(int[][] matrix, int size) {
         int[][] result = new int[size][size];
         for (int i = 0; i < size; i++) {
@@ -181,7 +167,6 @@ public class MatrixOperations {
         return true;
     }
 
-    /** Checks Strassen against the classical method on random matrices of odd and even sizes. */
     public static String randomCorrectnessReport() {
         int[] sizes = {1, 2, 3, 4, 5, 7, 8, 12, 17};
         Random random = new Random(7);
@@ -210,7 +195,6 @@ public class MatrixOperations {
         return text;
     }
 
-    /** Deterministic random matrix with entries 0..maxValue. */
     public static int[][] randomMatrix(int n, int maxValue, Random random) {
         int[][] result = new int[n][n];
         for (int i = 0; i < n; i++) {

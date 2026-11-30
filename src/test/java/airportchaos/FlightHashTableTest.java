@@ -11,14 +11,12 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FlightHashTableTest {
-
     private static Flight make(String id) {
         return TestData.flight(id, "R1", "09:00", "09:05", 1);
     }
 
     @Test
     void collisionsAndTombstonesKeepProbeChainsWorking() {
-        // small table (only 2 flights, so it never resizes) to force two IDs onto the same home slot
         FlightHashTable table = new FlightHashTable(16, 0.5, FlightHashTable.DEFAULT_SEED);
         String firstId = null;
         String secondId = null;
@@ -38,14 +36,12 @@ class FlightHashTableTest {
         assertEquals(1, table.getCollisionCount(), "second insert meets the first one");
         assertEquals(2, table.getLastProbeCount());
 
-        // delete the first: its slot becomes a tombstone, the second must still be reachable
         assertNotNull(table.remove(firstId));
         assertEquals(1, table.getTombstoneCount());
         assertNotNull(table.get(secondId), "lookup must probe past the tombstone");
         assertEquals(2, table.getLastProbeCount());
         assertNull(table.get(firstId));
 
-        // re-inserting reuses the tombstone slot
         assertTrue(table.insert(make(firstId)));
         assertEquals(0, table.getTombstoneCount());
         assertFalse(table.insert(make(secondId)), "duplicate detection must look past tombstones");

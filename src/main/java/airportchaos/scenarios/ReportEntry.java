@@ -3,9 +3,7 @@ package airportchaos.scenarios;
 import airportchaos.model.Flight;
 import airportchaos.model.FlightStatus;
 
-/** One affected flight in a crisis report (old and new times, status, delay). */
 public class ReportEntry {
-
     private String flightId;
     private String runway;
     private int priority;

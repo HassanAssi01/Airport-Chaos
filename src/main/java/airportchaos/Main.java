@@ -6,19 +6,14 @@ import airportchaos.util.AirportException;
 
 import java.util.Scanner;
 
-/**
- * Starts the program.
- *   no arguments       -> interactive menu
- *   --batch <file>     -> run a command file
- *   --cmd "<command>"  -> run one or more commands
- */
 public class Main {
-
     public static void main(String[] args) {
         CommandProcessor processor = new CommandProcessor(System.out);
 
         if (args.length == 0) {
-            new InteractiveMenu(processor, new Scanner(System.in)).run();
+            Scanner scanner = new Scanner(System.in);
+            processor.setUserInput(scanner);
+            new InteractiveMenu(processor, scanner).run();
             return;
         }
         if (args[0].equals("--batch") && args.length == 2) {

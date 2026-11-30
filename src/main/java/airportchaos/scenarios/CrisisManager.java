@@ -11,18 +11,10 @@ import airportchaos.util.TimeUtil;
 
 import java.util.ArrayList;
 
-/**
- * RUNWAY_CLOSURE, EMERGENCY_INSERT and MASS_CANCEL.
- *
- * Recovery rule: affected flights are handled by priority, then original start, then ID.
- * Each one gets the first free slot at or after the disruption end (5-minute steps, same runway,
- * same duration). If that is more than 120 minutes after its original start it is cancelled.
- */
 public class CrisisManager {
-
     public static final int MAX_DELAY_MINUTES = 120;
     public static final int STEP_MINUTES = 5;
-    /** How far after the requested time EMERGENCY_INSERT searches for a free slot. */
+
     public static final int EMERGENCY_SEARCH_MINUTES = 24 * 60;
 
     private final AirportSystem system;
@@ -30,8 +22,6 @@ public class CrisisManager {
     public CrisisManager(AirportSystem system) {
         this.system = system;
     }
-
-    // Scenario A: runway closure
 
     public CrisisReport runwayClosure(String runwayName, int closeStart, int closeEnd) throws AirportException {
         if (closeStart >= closeEnd) {
@@ -45,11 +35,9 @@ public class CrisisManager {
             return report;
         }
 
-        // affected = active flights on this runway whose [start, end) intersects the closure window
         ArrayList<Flight> affected = runway.findConflicts(closeStart, closeEnd);
         report.addNote("Affected flights on " + runwayName + " (occupancy intersects the closure): " + affected.size());
 
-        // remove ALL affected flights first: none of them may stay inside the closed window
         for (int i = 0; i < affected.size(); i++) {
             system.removeFromTree(affected.get(i));
         }
@@ -61,7 +49,6 @@ public class CrisisManager {
         return report;
     }
 
-    /** Places the flight at the first free slot after the disruption, or cancels it if the delay would be over 120 minutes. */
     private void recoverFlight(Flight flight, int disruptionEnd, CrisisReport report) throws AirportException {
         int oldStart = flight.getStartTime();
         int oldEnd = flight.getEndTime();
@@ -70,7 +57,7 @@ public class CrisisManager {
 
         int newStart = system.findEarliestFreeSlot(flight.getRunway(), disruptionEnd, duration, latestAllowedStart);
         if (newStart == -1) {
-            flight.setStatus(FlightStatus.CANCELLED);   // already out of the BST, stays in the registry
+            flight.setStatus(FlightStatus.CANCELLED);
         } else {
             system.placeFlight(flight, newStart);
             if (newStart > flight.getOriginalStart()) {
@@ -82,12 +69,6 @@ public class CrisisManager {
         report.addEntry(new ReportEntry(flight, oldStart, oldEnd));
     }
 
-    // Scenario B: emergency insert
-
-    /**
-     * EMERGENCY_INSERT step 1 (changes nothing): reports conflicts and returns the requested start if it
-     * is free, otherwise the earliest free later slot, or -1 if there is none within 24 hours.
-     */
     public int planEmergencyInsert(Flight request, CrisisReport report) throws AirportException {
         if (system.findFlight(request.getFlightId()) != null) {
             throw new AirportException("Duplicate flight ID '" + request.getFlightId() + "'");
@@ -118,7 +99,6 @@ public class CrisisManager {
         return offered;
     }
 
-    /** EMERGENCY_INSERT step 2: inserts the flight at the chosen start if that slot is free. */
     public Flight insertEmergency(Flight request, int chosenStart, CrisisReport report) throws AirportException {
         int duration = request.getDuration();
         if (system.hasConflict(request.getRunway(), chosenStart, chosenStart + duration)) {
@@ -135,15 +115,11 @@ public class CrisisManager {
         return inserted;
     }
 
-    /** Builds the official Scenario B request flight. */
     public static Flight officialEmergencyFlight() throws AirportException {
         return CsvLoader.createFlight("EM90001", "EM", "JFK", "BOS", "R1",
                 "2026-11-27 09:00", "2026-11-27 09:05", "1", "SCHEDULED");
     }
 
-    // Scenario C: mass cancel
-
-    /** Cancels all active flights (all runways) whose start time is in [fromTime, toTime). */
     public CrisisReport massCancel(int fromTime, int toTime) throws AirportException {
         if (fromTime >= toTime) {
             throw new AirportException("MASS_CANCEL start must be before end");

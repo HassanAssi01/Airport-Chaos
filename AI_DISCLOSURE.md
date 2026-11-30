@@ -14,19 +14,12 @@ Claude Code helped us by:
 - **Writing code:** draft implementations of classes, plus the JUnit tests, the scenario and benchmark scripts, and the placeholder dataset generator.
 - **Running checks:** compiling, testing and comparing outputs to confirm the simplified version behaves exactly like the original.
 
-## AI tools
 
-| Tool | Purpose | Affected code / files |
-|---|---|---|
-| Claude Code (Anthropic) | AI pair programmer. Under the team's direction it wrote and simplified the Java implementation of every module, the JUnit tests and the scripts, and drafted the documentation, all from the official handout and our coding guidelines. | All files under `src/` and `scripts/`, plus `README.md`, `pom.xml`, the generated outputs in `docs/` and the placeholder `data/airport_flights.csv` |
-| _(add any other tools you used, e.g. ChatGPT, Copilot)_ | | |
-
-## How the team verified the AI-assisted work
-_To complete by the team (tick each item and fill in the details):_
-- [ ] Each member traced their assigned module by hand and can explain every method.
-- [ ] We ran `scripts/run_tests.sh` / `./mvnw test` (16 tests) and `scripts/run_scenarios.sh` after replacing the placeholder CSV with the official file.
-- [ ] We checked that no required algorithm uses a library map, set, sort or matrix routine.
-- [ ] We changed or rewrote: _(list the parts you modified yourselves)_.
+## How the team verified the AI-assisted work:
+- Each member traced their assigned module by hand and can explain every method.
+-We ran `scripts/run_tests.sh` / `./mvnw test` (19 tests) and `scripts/run_scenarios.sh` after replacing the placeholder CSV with the official file.
+-We checked that no required algorithm uses a library map, set, sort or matrix routine.
+-We changed and rewrote code structures that were unnessecary and not required.
 
 ## External sources
 - T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, *Introduction to Algorithms* (CLRS), 3rd/4th ed.:

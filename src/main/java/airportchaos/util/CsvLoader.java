@@ -10,13 +10,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 
-/**
- * Loads the flight CSV into the AirportSystem. Invalid rows (bad fields, bad timestamps,
- * duplicate IDs, overlapping flights on the same runway) are skipped and reported with
- * their line number. The CSV file is never modified.
- */
 public class CsvLoader {
-
     public static final String EXPECTED_HEADER =
             "flight_id,airline,origin,destination,runway,start_time,end_time,priority,status";
     private static final int FIELD_COUNT = 9;
@@ -30,11 +24,11 @@ public class CsvLoader {
         if (lines.isEmpty()) {
             throw new AirportException("CSV file '" + path + "' is empty");
         }
-        String header = lines.get(0).replace("\uFEFF", "").trim();   // ignore a UTF-8 byte-order mark
+        String header = lines.get(0).replace("\uFEFF", "").trim();
         if (!header.equalsIgnoreCase(EXPECTED_HEADER)) {
             throw new AirportException("Unexpected CSV header in '" + path + "'. Expected: " + EXPECTED_HEADER);
         }
-        // line 1 is the header; data rows start at line 2
+
         for (int i = 1; i < lines.size(); i++) {
             String line = lines.get(i);
             int lineNumber = i + 1;
@@ -52,7 +46,6 @@ public class CsvLoader {
         }
     }
 
-    /** Returns the path to open: the path as given, or the same name inside data/ if only that file exists. */
     public static String resolvePath(String path) {
         if (!new File(path).exists() && new File("data", path).exists()) {
             return new File("data", path).getPath();
@@ -60,7 +53,6 @@ public class CsvLoader {
         return path;
     }
 
-    /** Reads every line of a text file into a list. */
     private static ArrayList<String> readLines(String path) throws AirportException {
         ArrayList<String> lines = new ArrayList<>();
         try {
@@ -77,7 +69,6 @@ public class CsvLoader {
         return lines;
     }
 
-    /** Splits one CSV line and builds a validated Flight. */
     public static Flight parseLine(String line) throws AirportException {
         String[] fields = line.split(",", -1);
         if (fields.length != FIELD_COUNT) {
@@ -90,7 +81,6 @@ public class CsvLoader {
                 fields[5], fields[6], fields[7], fields[8]);
     }
 
-    /** Validates every field and creates the Flight. Shared by the CSV loader and the ADD command. */
     public static Flight createFlight(String flightId, String airline, String origin, String destination,
                                       String runway, String startText, String endText,
                                       String priorityText, String statusText) throws AirportException {
@@ -127,7 +117,6 @@ public class CsvLoader {
         return new Flight(flightId, airline, origin, destination, runway, startTime, endTime, priority, status);
     }
 
-    /** Flight IDs: non-empty, ASCII letters/digits only (case-sensitive). */
     public static void validateFlightId(String flightId) throws AirportException {
         if (flightId == null || flightId.isEmpty()) {
             throw new AirportException("flight_id is empty");
@@ -147,7 +136,6 @@ public class CsvLoader {
         }
     }
 
-    /** A runway is "R" followed by a number (any number, so files with more runways also work). */
     public static void validateRunway(String runway) throws AirportException {
         if (runway == null || runway.length() < 2 || runway.length() > 4 || runway.charAt(0) != 'R') {
             throw new AirportException("invalid runway '" + runway + "' (expected R1, R2, ...)");

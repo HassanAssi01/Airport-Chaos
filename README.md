@@ -8,7 +8,7 @@ Console program for flight scheduling and crisis recovery, written in Java.
 
 ## Requirements
 
-- Java 17 or newer
+- Java 17
 - Tests use JUnit through the included Maven Wrapper (`./mvnw`), so Maven does not need to be installed.
 
 ## Build and run

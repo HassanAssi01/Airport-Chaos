@@ -6,6 +6,7 @@ import airportchaos.util.Trace;
 
 import java.util.ArrayList;
 
+// I keep one BST per runway, ordered by (start_time, flight_id).
 public class RunwayBST {
     private BSTNode root;
     private int size;
@@ -23,6 +24,7 @@ public class RunwayBST {
         return Integer.parseInt(runwayName.substring(1));
     }
 
+    // I break start-time ties with the flight ID so every key is unique.
     public static int compareKeys(int startA, String idA, int startB, String idB) {
         if (startA < startB) {
             return -1;
@@ -50,9 +52,11 @@ public class RunwayBST {
             }
             return true;
         }
+        // I go left for smaller keys and right for larger ones until I find a free spot.
         BSTNode current = root;
         while (true) {
             int cmp = compareKeys(newNode.startTime, newNode.flightId, current.startTime, current.flightId);
+            // I refuse a duplicate key instead of inserting it twice.
             if (cmp == 0) {
                 if (Trace.enabled) {
                     Trace.print("  visit " + describe(current) + " -> same key already exists");
@@ -136,6 +140,7 @@ public class RunwayBST {
             return false;
         }
 
+        // I handle the three delete cases: leaf, one child, two children.
         if (current.leftChild != null && current.rightChild != null) {
             deleteNodeWithTwoChildren(current);
         } else {
@@ -171,6 +176,7 @@ public class RunwayBST {
     private void deleteNodeWithTwoChildren(BSTNode node) {
         BSTNode successorParent = node;
         BSTNode successor = node.rightChild;
+        // I find the next larger key: the leftmost node of the right subtree.
         while (successor.leftChild != null) {
             successorParent = successor;
             successor = successor.leftChild;
@@ -180,6 +186,7 @@ public class RunwayBST {
                     + ": two children, replace with successor " + describe(successor));
         }
 
+        // I copy the successor up, then unlink it (it has no left child).
         node.startTime = successor.startTime;
         node.flightId = successor.flightId;
         node.endTime = successor.endTime;
@@ -192,6 +199,7 @@ public class RunwayBST {
         }
     }
 
+    // I walk down once and remember the last smaller key: O(h).
     public BSTNode predecessor(int startTime, String flightId) {
         BSTNode current = root;
         BSTNode candidate = null;
@@ -221,6 +229,7 @@ public class RunwayBST {
     }
 
     public BSTNode[] neighbors(int startTime) {
+        // I use an empty ID so my search key comes before any real flight with the same start.
         BSTNode before = predecessor(startTime, "");
         BSTNode after = successor(startTime, "");
         if (Trace.enabled) {
@@ -245,11 +254,13 @@ public class RunwayBST {
         BSTNode[] around = neighbors(startTime);
         BSTNode before = around[0];
         BSTNode after = around[1];
+        // I only check the two neighbours: flights on a runway never overlap, so nothing else can intersect.
         boolean conflictBefore = before != null && before.endTime > startTime;
         boolean conflictAfter = after != null && after.startTime < endTime;
         return conflictBefore || conflictAfter;
     }
 
+    // I return the predecessor if it runs into the window, plus every flight starting inside it.
     public ArrayList<Flight> findConflicts(int startTime, int endTime) {
         ArrayList<Flight> conflicts = new ArrayList<>();
         BSTNode before = neighbors(startTime)[0];
@@ -263,6 +274,7 @@ public class RunwayBST {
         return conflicts;
     }
 
+    // I use a loop with my own stack instead of recursion, so a very tall tree cannot crash the program.
     public ArrayList<Flight> inorder() {
         ArrayList<Flight> result = new ArrayList<>();
         ArrayList<BSTNode> stack = new ArrayList<>();
@@ -279,6 +291,7 @@ public class RunwayBST {
         return result;
     }
 
+    // I skip subtrees left of the range and stop as soon as a start reaches toTime.
     public ArrayList<Flight> rangeSearch(int fromTime, int toTime) {
         ArrayList<Flight> result = new ArrayList<>();
         ArrayList<BSTNode> stack = new ArrayList<>();
@@ -310,6 +323,7 @@ public class RunwayBST {
         return result;
     }
 
+    // I count the height level by level, also without recursion.
     public int height() {
         if (root == null) {
             return -1;
@@ -334,6 +348,7 @@ public class RunwayBST {
         return height;
     }
 
+    // I check the flights come out sorted and none of them overlap.
     public String checkInvariants() {
         ArrayList<Flight> ordered = inorder();
         if (ordered.size() != size) {

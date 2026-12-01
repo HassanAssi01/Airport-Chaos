@@ -10,12 +10,14 @@ public class Main {
     public static void main(String[] args) {
         CommandProcessor processor = new CommandProcessor(System.out);
 
+        // I start the interactive menu when there are no arguments.
         if (args.length == 0) {
             Scanner scanner = new Scanner(System.in);
             processor.setUserInput(scanner);
             new InteractiveMenu(processor, scanner).run();
             return;
         }
+        // I run a command file for reproducible scenario runs.
         if (args[0].equals("--batch") && args.length == 2) {
             try {
                 processor.runBatchFile(args[1]);

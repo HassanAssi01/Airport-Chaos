@@ -2,6 +2,7 @@ package airportchaos.cli;
 
 import java.util.Scanner;
 
+// I turn menu choices into the same text commands used in batch mode.
 public class InteractiveMenu {
     private static final String DEFAULT_CSV = "data/airport_flights.csv";
 
@@ -163,6 +164,7 @@ public class InteractiveMenu {
         return scanner.nextLine().trim();
     }
 
+    // I quote every value so inputs with spaces (like timestamps) stay one token.
     private static String quote(String value) {
         return "\"" + value + "\"";
     }

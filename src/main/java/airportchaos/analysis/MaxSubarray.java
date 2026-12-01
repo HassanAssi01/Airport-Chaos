@@ -1,6 +1,7 @@
 package airportchaos.analysis;
 
 public class MaxSubarray {
+    // I use one tie rule everywhere: larger sum, then shorter range, then earlier start.
     public static boolean isBetter(SubarrayResult candidate, SubarrayResult best) {
         if (best == null) {
             return true;
@@ -22,9 +23,11 @@ public class MaxSubarray {
     }
 
     private static SubarrayResult findMaxSubarray(int[] values, int low, int high) {
+        // Base case: I return a single bucket as its own best range.
         if (low == high) {
             return new SubarrayResult(low, high, values[low]);
         }
+        // I split in half: the best range is left, right, or crossing the middle, giving O(n log n).
         int middle = (low + high) / 2;
         SubarrayResult leftBest = findMaxSubarray(values, low, middle);
         SubarrayResult rightBest = findMaxSubarray(values, middle + 1, high);
@@ -40,6 +43,7 @@ public class MaxSubarray {
         return best;
     }
 
+    // I grow outwards from the middle in both directions: O(n).
     private static SubarrayResult findMaxCrossing(int[] values, int low, int middle, int high) {
         long leftSum = Long.MIN_VALUE;
         long runningSum = 0;
@@ -64,6 +68,7 @@ public class MaxSubarray {
         return new SubarrayResult(maxLeft, maxRight, leftSum + rightSum);
     }
 
+    // I try every (left, right) pair as an O(n^2) reference.
     public static SubarrayResult bruteForce(int[] values) {
         if (values == null || values.length == 0) {
             throw new IllegalArgumentException("array must not be empty");

@@ -24,6 +24,7 @@ import java.io.PrintStream;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+// I parse text commands and run them; the menu, batch files and --cmd all go through here.
 public class CommandProcessor {
     private static final int DEFAULT_LIST_LIMIT = 20;
 
@@ -43,6 +44,7 @@ public class CommandProcessor {
         this.userInput = userInput;
     }
 
+    // I split on spaces but keep quoted text together.
     public static ArrayList<String> tokenize(String line) throws AirportException {
         ArrayList<String> raw = new ArrayList<>();
         StringBuilder current = new StringBuilder();
@@ -73,6 +75,7 @@ public class CommandProcessor {
         ArrayList<String> tokens = new ArrayList<>();
         for (int i = 0; i < raw.size(); i++) {
             String token = raw.get(i);
+            // I merge an unquoted date and time back into one timestamp token.
             if (TimeUtil.looksLikeDate(token) && i + 1 < raw.size() && TimeUtil.looksLikeClock(raw.get(i + 1))) {
                 tokens.add(token + " " + raw.get(i + 1));
                 i++;
@@ -165,6 +168,7 @@ public class CommandProcessor {
         } catch (AirportException e) {
             out.println("ERROR: " + e.getMessage());
         } catch (RuntimeException e) {
+            // I catch unexpected errors too, so one bad command never crashes the program.
             out.println("ERROR: unexpected problem: " + e);
         }
         return true;
@@ -325,6 +329,7 @@ public class CommandProcessor {
         out.println(report.format());
     }
 
+    // I ask before using a later slot; in batch mode there is no user, so I accept it.
     private boolean userAcceptsSlot(Flight request, int offered, CrisisReport report) {
         if (userInput == null) {
             report.addNote("Batch mode: the offered slot is accepted automatically (no user to ask).");
@@ -367,6 +372,7 @@ public class CommandProcessor {
             limit = parseInt(tokens.get(1), "limit");
         }
 
+        // I sort by ID first so you can see that equal priorities keep their order.
         ArrayList<Flight> input = system.getAllFlightsSortedById();
         ArrayList<Flight> sorted = SortingAlgorithms.countingSortByPriority(input);
         int[] perPriority = new int[4];
@@ -403,6 +409,7 @@ public class CommandProcessor {
         if (sorted.size() > shown) {
             out.println("  ... (" + (sorted.size() - shown) + " more)");
         }
+        // I verify radix sort against a comparison sort.
         ArrayList<Flight> baseline = SortingAlgorithms.mergeSortById(input);
         if (sameOrder(sorted, baseline)) {
             out.println("  matches merge-sort (comparison) baseline: YES");

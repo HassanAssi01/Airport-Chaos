@@ -2,7 +2,9 @@ package airportchaos.matrix;
 
 import java.util.Random;
 
+// I compare classical O(n^3) multiplication with Strassen's O(n^2.807).
 public class MatrixOperations {
+    // I use the classical loop below this size, where Strassen's extra work costs more than it saves.
     public static final int STRASSEN_CUTOFF = 32;
 
     public static int[][] classicalMultiply(int[][] a, int[][] b) {
@@ -31,6 +33,7 @@ public class MatrixOperations {
         if (n == 0) {
             return new int[0][0];
         }
+        // I fill the matrix with zeros up to a power of two so it always splits in half, then cut the result back.
         int paddedSize = nextPowerOfTwo(n);
         int[][] paddedA = pad(a, paddedSize);
         int[][] paddedB = pad(b, paddedSize);
@@ -53,6 +56,7 @@ public class MatrixOperations {
         int[][] b21 = subMatrix(b, half, 0, half);
         int[][] b22 = subMatrix(b, half, half, half);
 
+        // I compute Strassen's 7 products instead of the usual 8 multiplications.
         int[][] m1 = strassenRecursive(add(a11, a22), add(b11, b22), cutoff);
         int[][] m2 = strassenRecursive(add(a21, a22), b11, cutoff);
         int[][] m3 = strassenRecursive(a11, subtract(b12, b22), cutoff);
@@ -61,6 +65,7 @@ public class MatrixOperations {
         int[][] m6 = strassenRecursive(subtract(a21, a11), add(b11, b12), cutoff);
         int[][] m7 = strassenRecursive(subtract(a12, a22), add(b21, b22), cutoff);
 
+        // I combine the 7 products into the four quarters of the result.
         int[][] c11 = add(subtract(add(m1, m4), m5), m7);
         int[][] c12 = add(m3, m5);
         int[][] c21 = add(m2, m4);

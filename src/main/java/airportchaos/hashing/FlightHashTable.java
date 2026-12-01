@@ -6,13 +6,16 @@ import airportchaos.util.Trace;
 import java.util.ArrayList;
 import java.util.Random;
 
+// I store flights by ID in a hash table; if a slot is taken, I try the next one (linear probing).
 public class FlightHashTable {
+    // I use the large prime 2^31 - 1 as p in the hash formula.
     public static final long PRIME = 2147483647L;
     public static final int ENCODING_BASE = 31;
     public static final int DEFAULT_CAPACITY = 16;
     public static final double DEFAULT_MAX_LOAD = 0.5;
     public static final long DEFAULT_SEED = 310L;
 
+    // I mark removed slots as DELETED (tombstones) so the search for other keys does not stop early.
     private static final int EMPTY = 0;
     private static final int OCCUPIED = 1;
     private static final int DELETED = 2;
@@ -45,10 +48,12 @@ public class FlightHashTable {
         entries = new Flight[tableSize];
         slotState = new int[tableSize];
         Random random = new Random(seed);
+        // I pick a and b at random (fixed seed): h(k) = ((a*k + b) mod p) mod m.
         a = 1 + (long) (random.nextDouble() * (PRIME - 1));
         b = (long) (random.nextDouble() * PRIME);
     }
 
+    // I turn the ID into a number by combining its characters one by one (base 31), mod p.
     public static long encode(String flightId) {
         long key = 0;
         for (int i = 0; i < flightId.length(); i++) {
@@ -59,6 +64,7 @@ public class FlightHashTable {
 
     public int hash(String flightId) {
         long key = encode(flightId);
+        // I map the number into a slot index between 0 and m - 1.
         return (int) (((a * key + b) % PRIME) % tableSize);
     }
 
@@ -86,6 +92,7 @@ public class FlightHashTable {
             }
             return false;
         }
+        // I count tombstones in the load, since they also make searches longer.
         if (size + tombstoneCount + 1 > maxLoadFactor * tableSize) {
             resize(tableSize * 2);
         }
@@ -106,6 +113,7 @@ public class FlightHashTable {
     private int findFreeSlot(String flightId) {
         int slot = hash(flightId);
         int probes = 1;
+        // I let an insert reuse a tombstone slot.
         while (slotState[slot] == OCCUPIED) {
             traceProbe(probes, slot, "occupied, try next");
             slot = (slot + 1) % tableSize;
@@ -123,8 +131,10 @@ public class FlightHashTable {
         }
         int probes = 0;
         int foundSlot = -1;
+        // I cap the probes at m so a table full of tombstones cannot loop forever.
         while (probes < tableSize) {
             probes++;
+            // I stop at EMPTY but keep going past tombstones, the key may be further on.
             if (slotState[slot] == EMPTY) {
                 traceProbe(probes, slot, "not found");
                 break;
@@ -163,6 +173,7 @@ public class FlightHashTable {
         }
         Flight removed = entries[slot];
         entries[slot] = null;
+        // I leave a tombstone instead of EMPTY so later keys stay reachable.
         slotState[slot] = DELETED;
         size--;
         tombstoneCount++;
@@ -188,7 +199,9 @@ public class FlightHashTable {
         resizeCount++;
 
         boolean traceWasOn = Trace.enabled;
+        // I silence tracing while rehashing so the trace only shows the user's operation.
         Trace.enabled = false;
+        // I rehash only live entries, which also clears every tombstone.
         for (int i = 0; i < oldSize; i++) {
             if (oldState[i] == OCCUPIED) {
                 int slot = findFreeSlot(oldEntries[i].getFlightId());

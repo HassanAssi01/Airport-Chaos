@@ -1,5 +1,6 @@
 package airportchaos.analysis;
 
+// I hold one answer: the bucket range and its total.
 public class SubarrayResult {
     private int left;
     private int right;

@@ -8,6 +8,7 @@ import airportchaos.util.TimeUtil;
 
 import java.util.ArrayList;
 
+// I count disrupted flights per 5-minute bucket and find the worst window with max subarray.
 public class DisruptionAnalyzer {
     public static final int BUCKET_MINUTES = 5;
     public static final int BUCKETS_PER_DAY = TimeUtil.MINUTES_PER_DAY / BUCKET_MINUTES;
@@ -33,10 +34,12 @@ public class DisruptionAnalyzer {
                 earliest = flights.get(i).getOriginalStart();
             }
         }
+        // I use the day of the earliest flight as the simulation day.
         simulationDay = TimeUtil.startOfDay(earliest);
         buckets = new int[BUCKETS_PER_DAY];
         for (int i = 0; i < flights.size(); i++) {
             Flight flight = flights.get(i);
+            // I bucket by ORIGINAL start so a moved flight counts where the disruption happened.
             boolean disrupted = flight.getStatus() == FlightStatus.DELAYED || flight.getStatus() == FlightStatus.CANCELLED;
             int offset = flight.getOriginalStart() - simulationDay;
             if (disrupted && offset >= 0 && offset < TimeUtil.MINUTES_PER_DAY) {
@@ -49,6 +52,7 @@ public class DisruptionAnalyzer {
     public String analyze() throws AirportException {
         buildBuckets();
         divideAndConquerResult = MaxSubarray.findMaxSubarray(buckets);
+        // I also run the O(n^2) version to verify the divide & conquer answer.
         bruteForceResult = MaxSubarray.bruteForce(buckets);
 
         String text = "===== ANALYZE: disruption load (DELAYED + CANCELLED flights by ORIGINAL start) =====\n";

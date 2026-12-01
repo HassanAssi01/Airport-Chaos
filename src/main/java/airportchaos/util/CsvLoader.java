@@ -10,6 +10,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.util.ArrayList;
 
+// I load the CSV row by row; a bad row is rejected with a reason, not a crash.
 public class CsvLoader {
     public static final String EXPECTED_HEADER =
             "flight_id,airline,origin,destination,runway,start_time,end_time,priority,status";
@@ -24,6 +25,7 @@ public class CsvLoader {
         if (lines.isEmpty()) {
             throw new AirportException("CSV file '" + path + "' is empty");
         }
+        // I remove a hidden marker some editors put at the start of a file before checking the header.
         String header = lines.get(0).replace("\uFEFF", "").trim();
         if (!header.equalsIgnoreCase(EXPECTED_HEADER)) {
             throw new AirportException("Unexpected CSV header in '" + path + "'. Expected: " + EXPECTED_HEADER);
@@ -46,6 +48,7 @@ public class CsvLoader {
         }
     }
 
+    // I fall back to the data/ folder so the user can type just the file name.
     public static String resolvePath(String path) {
         if (!new File(path).exists() && new File("data", path).exists()) {
             return new File("data", path).getPath();
@@ -70,6 +73,7 @@ public class CsvLoader {
     }
 
     public static Flight parseLine(String line) throws AirportException {
+        // I use limit -1 so empty trailing fields are still counted.
         String[] fields = line.split(",", -1);
         if (fields.length != FIELD_COUNT) {
             throw new AirportException("expected " + FIELD_COUNT + " fields but found " + fields.length);
@@ -81,6 +85,7 @@ public class CsvLoader {
                 fields[5], fields[6], fields[7], fields[8]);
     }
 
+    // I validate here so CSV rows, ADD and EMERGENCY_INSERT all follow the same rules.
     public static Flight createFlight(String flightId, String airline, String origin, String destination,
                                       String runway, String startText, String endText,
                                       String priorityText, String statusText) throws AirportException {

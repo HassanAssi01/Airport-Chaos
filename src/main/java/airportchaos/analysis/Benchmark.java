@@ -13,6 +13,7 @@ import airportchaos.util.Trace;
 import java.util.ArrayList;
 import java.util.Random;
 
+// I time each structure with fixed seeds, warm-up runs and the median of several repeats.
 public class Benchmark {
     public static final int REPEATS = 5;
     public static final int WARMUP_RUNS = 3;
@@ -66,6 +67,7 @@ public class Benchmark {
 
         for (double alpha : loadFactors) {
             int n = (int) (alpha * tableSize);
+            // I set max load 0.95 so the table never grows and I can test each fill level directly.
             FlightHashTable table = new FlightHashTable(tableSize, 0.95, FlightHashTable.DEFAULT_SEED);
             for (int i = 0; i < n; i++) {
                 table.insert(pool.get(i));
@@ -95,12 +97,14 @@ public class Benchmark {
                 }
                 long end = System.nanoTime();
                 failProbes = table.getAverageLookupProbes();
+                // I only time the runs after the warm-up, when Java has reached full speed.
                 if (run >= WARMUP_RUNS) {
                     int r = run - WARMUP_RUNS;
                     successTimes[r] = middle - start;
                     failTimes[r] = end - middle2;
                 }
             }
+            // I compare the measured probes with the values expected from theory.
             double theorySuccess = 0.5 * (1 + 1 / (1 - alpha));
             double theoryFail = 0.5 * (1 + 1 / ((1 - alpha) * (1 - alpha)));
             out.append(String.format("%-6.2f %-8d %-12.1f %-12.1f %-14.3f %-14.3f %-12.3f %-12.3f%n", alpha, n,
@@ -124,6 +128,7 @@ public class Benchmark {
                 sortedFlights[i] = new Flight(String.format("F%06d", i), "XX", "AAA", "BBB", "R1",
                         i * 5, i * 5 + 5, 1 + (i % 3), FlightStatus.SCHEDULED);
             }
+            // I shuffle the flights randomly to compare a bushy tree with the long chain that sorted input builds.
             Flight[] shuffledFlights = sortedFlights.clone();
             Random random = new Random(42);
             for (int i = n - 1; i > 0; i--) {
@@ -233,6 +238,7 @@ public class Benchmark {
                 int[][] c2 = MatrixOperations.strassenMultiply(a, b);
                 long t2 = System.nanoTime();
                 long t3 = t2;
+                // I only run full Strassen recursion (cutoff 1) for small N because it is very slow.
                 if (n <= 64) {
                     int[][] c3 = MatrixOperations.strassenMultiply(a, b, 1);
                     t3 = System.nanoTime();
@@ -262,6 +268,7 @@ public class Benchmark {
                 + "The cutoff lets Strassen recurse only while the sub-problems are large enough to profit.");
     }
 
+    // I report the median so one unusually slow or fast run does not skew the result.
     private static long median(long[] values) {
         long[] copy = values.clone();
         for (int i = 1; i < copy.length; i++) {

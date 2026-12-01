@@ -10,6 +10,7 @@ public class SortingAlgorithms {
     public static final int NUMERIC_KEY_LENGTH = 10;
     public static final int NUMERIC_KEY_BASE = 63;
 
+    // I use a stable counting sort: O(n + k) with k = 3 priorities.
     public static ArrayList<Flight> countingSortByPriority(ArrayList<Flight> input) {
         int n = input.size();
 
@@ -30,6 +31,7 @@ public class SortingAlgorithms {
         }
 
         Flight[] output = new Flight[n];
+        // I fill the output right to left so flights with equal priority keep their order (stable).
         for (int i = n - 1; i >= 0; i--) {
             int priority = input.get(i).getPriority();
             output[priorityCount[priority] - 1] = input.get(i);
@@ -51,6 +53,7 @@ public class SortingAlgorithms {
         return 0;
     }
 
+    // I map the first 10 ID characters to a base-63 number that keeps string order.
     public static long numericKey(String flightId) {
         long key = 0;
         for (int i = 0; i < NUMERIC_KEY_LENGTH; i++) {
@@ -71,6 +74,7 @@ public class SortingAlgorithms {
             keys[i] = numericKey(flights[i].getFlightId());
         }
 
+        // I radix sort digit by digit, from the last digit to the first, with a stable counting sort each pass.
         long exp = 1;
         for (int pass = 1; pass <= NUMERIC_KEY_LENGTH; pass++) {
             countingSortByDigit(flights, keys, exp);
@@ -80,6 +84,7 @@ public class SortingAlgorithms {
             exp = exp * NUMERIC_KEY_BASE;
         }
 
+        // I insertion-sort each run of equal keys, since IDs longer than 10 chars can share a key.
         int runStart = 0;
         while (runStart < n) {
             int runEnd = runStart + 1;
@@ -134,6 +139,7 @@ public class SortingAlgorithms {
         }
     }
 
+    // I order recovery by priority, then original start, then flight ID.
     public static int compareForRecovery(Flight first, Flight second) {
         if (first.getPriority() != second.getPriority()) {
             return first.getPriority() - second.getPriority();
@@ -144,6 +150,7 @@ public class SortingAlgorithms {
         return first.getFlightId().compareTo(second.getFlightId());
     }
 
+    // I use insertion sort here: the affected list is small and the sort is stable.
     public static ArrayList<Flight> sortForRecovery(ArrayList<Flight> input) {
         ArrayList<Flight> items = new ArrayList<>(input);
         for (int i = 1; i < items.size(); i++) {
@@ -191,6 +198,7 @@ public class SortingAlgorithms {
         return first.getFlightId().compareTo(second.getFlightId());
     }
 
+    // I use merge sort as the normal O(n log n) sort to compare against.
     private static void mergeSort(Flight[] items, Flight[] buffer, int low, int high, boolean byPriority) {
         if (low >= high) {
             return;
@@ -227,6 +235,7 @@ public class SortingAlgorithms {
         }
     }
 
+    // I check stability: flights with equal priority must keep their input order.
     public static boolean isStableByPriority(ArrayList<Flight> input, ArrayList<Flight> output) {
         for (int i = 1; i < output.size(); i++) {
             Flight previous = output.get(i - 1);

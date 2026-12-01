@@ -3,6 +3,7 @@ package airportchaos.scenarios;
 import airportchaos.model.Flight;
 import airportchaos.model.FlightStatus;
 
+// I snapshot a flight's old and new slot at the moment it changed.
 public class ReportEntry {
     private String flightId;
     private String runway;

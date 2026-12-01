@@ -7,6 +7,7 @@ import airportchaos.util.AirportException;
 
 import java.util.ArrayList;
 
+// I build an origin-to-destination count matrix A; A x A counts two-leg routes.
 public class RouteMatrix {
     private ArrayList<String> airports;
     private int[][] counts;
@@ -23,6 +24,7 @@ public class RouteMatrix {
             addIfMissing(uniqueCodes, flights.get(i).getDestination());
         }
 
+        // I sort the codes so I can map a code to its row with binary search.
         airports = SortingAlgorithms.insertionSortStrings(uniqueCodes);
 
         int n = airports.size();
@@ -43,6 +45,7 @@ public class RouteMatrix {
         list.add(code);
     }
 
+    // I binary search the sorted codes: O(log n) per lookup.
     private static int findIndex(ArrayList<String> sortedCodes, String code) {
         int low = 0;
         int high = sortedCodes.size() - 1;

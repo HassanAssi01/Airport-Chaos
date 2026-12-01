@@ -2,6 +2,7 @@ package airportchaos.trees;
 
 import airportchaos.model.Flight;
 
+// I store the key (start_time, flight_id) plus end_time so conflict checks need no extra lookup.
 public class BSTNode {
     int startTime;
     String flightId;

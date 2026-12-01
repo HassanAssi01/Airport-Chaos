@@ -13,6 +13,7 @@ import airportchaos.util.Trace;
 
 import java.util.ArrayList;
 
+// I combine the hash registry (lookup by ID) with one BST per runway (lookup by time).
 public class AirportSystem {
     public static final int SLOT_STEP_MINUTES = 5;
 
@@ -53,6 +54,7 @@ public class AirportSystem {
             return runway;
         }
         runway = new RunwayBST(name);
+        // I keep runways ordered by number (R1, R2, ...) for consistent output.
         int position = 0;
         while (position < runways.size() && runways.get(position).getRunwayNumber() < runway.getRunwayNumber()) {
             position++;
@@ -116,6 +118,7 @@ public class AirportSystem {
         return runway.hasConflict(startTime, endTime);
     }
 
+    // I scan forward in 5-minute steps and return the first conflict-free start, or -1.
     public int findEarliestFreeSlot(String runwayName, int fromTime, int duration, int latestStart) throws AirportException {
         int candidate = fromTime;
         while (candidate <= latestStart) {
@@ -131,6 +134,7 @@ public class AirportSystem {
         if (registry.contains(flight.getFlightId())) {
             throw new AirportException("Duplicate flight ID '" + flight.getFlightId() + "'");
         }
+        // I only put active flights in a runway BST; cancelled ones live only in the registry.
         if (flight.isActive()) {
             RunwayBST runway = getOrCreateRunway(flight.getRunway());
             ArrayList<Flight> conflicts = runway.findConflicts(flight.getStartTime(), flight.getEndTime());
@@ -163,6 +167,7 @@ public class AirportSystem {
 
     public void placeFlight(Flight flight, int newStart) throws AirportException {
         int duration = flight.getDuration();
+        // I update the times before re-inserting, because start time is part of the BST key.
         flight.setTimes(newStart, newStart + duration);
         RunwayBST runway = getOrCreateRunway(flight.getRunway());
         if (!runway.insert(flight)) {
@@ -183,9 +188,11 @@ public class AirportSystem {
         int duration = flight.getDuration();
         int oldStart = flight.getStartTime();
 
+        // I take the flight out first so it does not conflict with itself.
         removeFromTree(flight);
         ArrayList<Flight> conflicts = findConflicts(targetRunway, newStart, newStart + duration);
         if (!conflicts.isEmpty()) {
+            // I roll back to the old slot if the new one conflicts.
             placeFlight(flight, oldStart);
             throw new AirportException("Cannot reschedule " + flightId + ": conflicts with " + idList(conflicts));
         }
@@ -208,6 +215,7 @@ public class AirportSystem {
         return flight;
     }
 
+    // I cross-check registry and BSTs: each active flight in exactly one tree, cancelled ones in none.
     public ArrayList<String> validateConsistency() {
         boolean traceWasOn = Trace.enabled;
         Trace.enabled = false;

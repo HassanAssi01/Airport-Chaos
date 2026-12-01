@@ -5,6 +5,7 @@ import airportchaos.util.TimeUtil;
 
 import java.util.ArrayList;
 
+// I collect notes, conflicts and per-flight changes, then print them as one table.
 public class CrisisReport {
     private String title;
     private ArrayList<ReportEntry> entries = new ArrayList<>();

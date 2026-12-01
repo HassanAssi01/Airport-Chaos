@@ -6,10 +6,12 @@ import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 import java.time.temporal.ChronoUnit;
 
+// I store every timestamp as minutes since 2000-01-01, so comparing times is a plain int compare.
 public class TimeUtil {
     public static final int MINUTES_PER_DAY = 24 * 60;
     private static final LocalDateTime BASE = LocalDateTime.of(2000, 1, 1, 0, 0);
     private static final int MAX_YEAR = 2999;
+    // I use STRICT resolving so impossible dates like 2026-02-30 are rejected.
     private static final DateTimeFormatter FORMAT =
             DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm").withResolverStyle(ResolverStyle.STRICT);
 

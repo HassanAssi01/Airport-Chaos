@@ -7,6 +7,7 @@ import airportchaos.model.FlightStatus;
 import java.util.ArrayList;
 import java.util.Random;
 
+// I generate reproducible synthetic flights (fixed seed) for the benchmarks.
 public class DataGenerator {
     private static final String[] AIRLINES = {"AA", "BA", "DL", "UA", "LH", "AF", "EK", "QR"};
     private static final String[] AIRPORTS = {"ATL", "BOS", "DEN", "DFW", "JFK", "LAX", "LHR", "MIA", "ORD", "SEA", "SFO", "CDG"};
@@ -22,6 +23,7 @@ public class DataGenerator {
 
         int digits = 6;
         int bound = 1000000;
+        // I switch to 7-digit IDs for large runs so there are enough unique IDs.
         if (count > 400000) {
             digits = 7;
             bound = 10000000;
@@ -32,6 +34,7 @@ public class DataGenerator {
         for (int i = 0; i < count; i++) {
             int runwayIndex = i % runwayCount;
 
+            // I randomly skip slots so the schedule has gaps but never overlaps.
             while (random.nextInt(10) < 2) {
                 nextSlot[runwayIndex]++;
             }
@@ -40,6 +43,7 @@ public class DataGenerator {
 
             String airline = AIRLINES[random.nextInt(AIRLINES.length)];
             String flightId = makeId(airline.charAt(0), random.nextInt(bound), digits);
+            // I reuse my own hash table to guarantee unique flight IDs.
             while (usedIds.contains(flightId)) {
                 flightId = makeId(airline.charAt(0), random.nextInt(bound), digits);
             }

@@ -2,6 +2,7 @@ package airportchaos.hashing;
 
 import java.util.Random;
 
+// I build a two-level perfect hash table for a fixed set of keys: every lookup is O(1), with no collisions.
 public class PerfectHashTable {
     public static final int PRIME = 1009;
     public static final int EMPTY_SLOT = -1;
@@ -78,6 +79,7 @@ public class PerfectHashTable {
             for (int j = 0; j < bucketCount; j++) {
                 sumOfSquares += counts[j] * counts[j];
             }
+            // I retry level 1 until the buckets are spread evenly enough (sum of sizes squared <= 4n), so memory stays O(n).
             if (sumOfSquares <= 4 * keyCount) {
                 bucketSizes = counts;
                 return;
@@ -105,8 +107,10 @@ public class PerfectHashTable {
             secondTables[j] = new int[0];
             return;
         }
+        // I give each bucket s^2 slots, so a random hash is collision-free with probability >= 1/2.
         int tableSize = s * s;
         boolean collisionFree = false;
+        // I redraw a and b until this bucket has no collisions.
         while (!collisionFree) {
             secondAttempts[j]++;
             secondA[j] = 1 + random.nextInt(PRIME - 1);
@@ -134,6 +138,7 @@ public class PerfectHashTable {
         if (key < 0) {
             return false;
         }
+        // I hash twice: once for the bucket, once for the slot inside it.
         int bucket = universalHash(levelOneA, levelOneB, key, bucketCount);
         int s = bucketSizes[bucket];
         if (s == 0) {

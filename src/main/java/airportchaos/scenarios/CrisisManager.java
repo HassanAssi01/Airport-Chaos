@@ -11,7 +11,9 @@ import airportchaos.util.TimeUtil;
 
 import java.util.ArrayList;
 
+// I implement the three crisis scenarios on top of AirportSystem.
 public class CrisisManager {
+    // I cancel a flight instead of delaying it more than 2 hours.
     public static final int MAX_DELAY_MINUTES = 120;
     public static final int STEP_MINUTES = 5;
 
@@ -35,12 +37,15 @@ public class CrisisManager {
             return report;
         }
 
+        // I take every flight that overlaps the closure window.
         ArrayList<Flight> affected = runway.findConflicts(closeStart, closeEnd);
         report.addNote("Affected flights on " + runwayName + " (occupancy intersects the closure): " + affected.size());
 
+        // I remove all affected flights first so they do not block each other's new slots.
         for (int i = 0; i < affected.size(); i++) {
             system.removeFromTree(affected.get(i));
         }
+        // I re-place the most important flights first.
         ArrayList<Flight> ordered = SortingAlgorithms.sortForRecovery(affected);
         report.addNote("Recovery order (priority, original start, flight_id): " + AirportSystem.idList(ordered));
         for (int i = 0; i < ordered.size(); i++) {
@@ -55,6 +60,7 @@ public class CrisisManager {
         int duration = flight.getDuration();
         int latestAllowedStart = flight.getOriginalStart() + MAX_DELAY_MINUTES;
 
+        // I search from the end of the disruption up to the 120-minute delay limit.
         int newStart = system.findEarliestFreeSlot(flight.getRunway(), disruptionEnd, duration, latestAllowedStart);
         if (newStart == -1) {
             flight.setStatus(FlightStatus.CANCELLED);
@@ -87,6 +93,7 @@ public class CrisisManager {
         report.addNote("Requested interval [" + TimeUtil.format(requestedStart) + ", "
                 + TimeUtil.formatClock(requestedStart + duration) + ") on " + request.getRunway()
                 + " CONFLICTS with: " + AirportSystem.idList(conflicts));
+        // I never move existing flights; I only offer the next free slot.
         int offered = system.findEarliestFreeSlot(request.getRunway(), requestedStart + STEP_MINUTES, duration,
                 requestedStart + EMERGENCY_SEARCH_MINUTES);
         if (offered == -1) {
@@ -101,6 +108,7 @@ public class CrisisManager {
 
     public Flight insertEmergency(Flight request, int chosenStart, CrisisReport report) throws AirportException {
         int duration = request.getDuration();
+        // I re-check the slot right before inserting.
         if (system.hasConflict(request.getRunway(), chosenStart, chosenStart + duration)) {
             throw new AirportException("Chosen slot " + TimeUtil.format(chosenStart) + " is not conflict-free; not inserted");
         }
@@ -129,6 +137,7 @@ public class CrisisManager {
         ArrayList<RunwayBST> runways = system.getRunways();
         for (int r = 0; r < runways.size(); r++) {
             RunwayBST runway = runways.get(r);
+            // I use a BST range search to select exactly the flights that start inside the window.
             ArrayList<Flight> selected = runway.rangeSearch(fromTime, toTime);
             report.addNote("Runway " + runway.getRunwayName() + ": " + selected.size() + " flight(s) start in the window");
             for (int i = 0; i < selected.size(); i++) {

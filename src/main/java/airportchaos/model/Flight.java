@@ -2,12 +2,14 @@ package airportchaos.model;
 
 import airportchaos.util.TimeUtil;
 
+// I model one flight; the current slot can move, the original slot never does.
 public class Flight {
     private final String flightId;
     private final String airline;
     private final String origin;
     private final String destination;
     private String runway;
+    // I keep the original slot so I can always compute the delay after a move.
     private final int originalStart;
     private final int originalEnd;
     private int startTime;
@@ -54,6 +56,7 @@ public class Flight {
         return endTime - startTime;
     }
 
+    // I only count delay for active flights that ended up later than planned.
     public int getDelayMinutes() {
         if (status == FlightStatus.CANCELLED) {
             return 0;
@@ -65,6 +68,7 @@ public class Flight {
         return delay;
     }
 
+    // I treat CANCELLED as inactive: kept in the registry, removed from its runway.
     public boolean isActive() {
         return status != FlightStatus.CANCELLED;
     }
